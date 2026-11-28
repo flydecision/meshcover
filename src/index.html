@@ -144,6 +144,10 @@
   .combo .cicon { position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:16px; line-height:1; }
   /* desplegables con el fondo de los botones; en negrita si no es «todos…» */
   .filt.agef select { background:#34465c; border-color:#34465c; color:#e6e9ee; }
+  /* mismo triangulito ▼ que el selector de nodos */
+  .filt.agef { position:relative; }
+  .filt.agef select { -webkit-appearance:none; appearance:none; padding-right:26px; cursor:pointer; }
+  .filt.agef .caret { position:absolute; right:8px; top:50%; transform:translateY(-50%); color:#c9d1db; pointer-events:none; font-size:12px; }
   .combo input.chosen, .filt.agef select.chosen { font-weight:700; }
   .filt.agef select option { font-weight:400; }
   .btns.viewrow { margin:10px 0 0; }
@@ -267,7 +271,7 @@
   <div class="mapopts">
     <span class="filt nodesel"><span class="combo"><span class="cicon">📡</span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret">▼</span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
-    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">All data</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
+    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">All data</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select><span class="caret">▼</span></span>
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
