@@ -158,7 +158,7 @@
     .mapopts #selAge { width:100%; min-width:0; }
   }
   .combo input:focus { outline:none; border-color:#2f7df6; }
-  .combo .caret { position:absolute; right:8px; top:50%; transform:translateY(-50%); color:#c9d1db; pointer-events:none; font-size:12px; }
+  .combo .caret { position:absolute; right:9px; top:50%; transform:translateY(-50%); color:#e6e9ee; pointer-events:none; display:flex; }
   .combo-list { position:absolute; left:0; top:calc(100% + 4px); z-index:3000; max-height:min(60vh, 420px);
                 overflow-y:auto; background:#1a2029; border:1px solid #2a3340; border-radius:8px; box-shadow:0 6px 22px #000a; padding:4px 0;
                 overscroll-behavior:contain; color:#e6e9ee; }
@@ -265,7 +265,7 @@
   </div>
   <!-- fila 3: nodo y antigüedad, uno al lado del otro -->
   <div class="mapopts">
-    <span class="filt nodesel"><span class="combo"><span class="cicon">📡</span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret">▼</span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
+    <span class="filt nodesel"><span class="combo"><span class="cicon">📡</span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
     <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">All data</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
   </div>
