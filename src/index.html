@@ -93,7 +93,15 @@
             font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
             font-size:2rem; font-weight:600; }
   .hdr .logo { width:44px; height:44px; flex:none; }
-  @media (max-width:480px) { .hdr { flex-wrap:wrap; gap:8px; } .hdr h1 { font-size:1.3rem; gap:8px; } .hdr .logo { width:36px; height:36px; } }
+  /* cabecera en la esquina superior izquierda, con el mismo ancho que el mapa */
+  .hdr { margin-inline:calc((100% - (var(--vw, 100%) - 32px)) / 2); }
+  /* logo y título: un enlace que recarga la página */
+  .hdr .home { display:flex; align-items:center; gap:inherit; color:inherit; text-decoration:none; }
+  .hdr .ttl { display:flex; flex-direction:column; line-height:1.05; }
+  .hdr .tagline { font-size:0.8rem; font-weight:400; color:#9aa4b2; margin-top:3px; }
+  @media (max-width:480px) { .hdr { flex-wrap:wrap; gap:8px; } .hdr h1 { font-size:1.3rem; gap:8px; } .hdr .logo { width:36px; height:36px; } .hdr .tagline { font-size:0.65rem; }
+    /* el idioma y la ayuda siguen a la derecha; el subtítulo pasa a dos líneas si no cabe */
+    .hdr { flex-wrap:nowrap; } .hdr h1 { flex:1 1 auto; min-width:0; } .hdr .ttl { min-width:0; } }
   #btnHelp { box-sizing:border-box; height:29px; padding:0 11px; flex:none; }
   /* ayuda: ventana con páginas, como máximo la altura disponible */
   .modal { position:fixed; inset:0; z-index:3000; background:#000b; display:flex; align-items:center; justify-content:center; padding:12px; }
@@ -237,7 +245,7 @@
 <body>
 <div id="dropZone" hidden data-i18n="dropHere">Drop the files here</div>
 <div class="hdr">
-  <h1><img class="logo" src="logo.png" width="44" height="44" alt=""><span data-i18n="appTitle">MeshCover</span></h1>
+  <h1><a class="home" href="./" data-i18n-title="reload"><img class="logo" src="logo.png" width="44" height="44" alt=""><span class="ttl"><span data-i18n="appTitle">MeshCover</span><span class="tagline" data-i18n="tagline">Coverage map for Meshtastic networks</span></span></a></h1>
   <div class="tools">
     <select id="selLang" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select>
     <button id="btnHelp" class="sec" data-i18n-title="help" data-i18n-aria="help" aria-expanded="false" data-i18n="help">Help</button>
@@ -580,7 +588,7 @@ const $ = id => document.getElementById(id);
 /* ---------- idioma (inglés por defecto, español opcional) ---------- */
 const I18N = {
   en: {
-    appTitle: "MeshCover", help: "Help", close: "Close", open: "Add Logs", clear: "Clear", ok: "OK", seeRx: "See ⬇️ Rx", seeTx: "See ⬆️ Tx", noTxData: "Your logs have no sent messages. To measure transmission, send a short message to your private channel now and then during the route.", noTxPos: "Your sent messages have no position. Open the GPX of the route too.",
+    appTitle: "MeshCover", tagline: "Coverage map for Meshtastic networks", reload: "Reload the page", help: "Help", close: "Close", open: "Add Logs", clear: "Clear", ok: "OK", seeRx: "See ⬇️ Rx", seeTx: "See ⬆️ Tx", noTxData: "Your logs have no sent messages. To measure transmission, send a short message to your private channel now and then during the route.", noTxPos: "Your sent messages have no position. Open the GPX of the route too.",
     openTitle: "Add the packet log exported from the Meshtastic app (.txt), or CSV and GPX files. Each file adds to what is already on the map",
     clearTitle: "Remove everything opened from the map",
     node: "Node", allNodes: "All nodes", view: "View",
@@ -652,7 +660,7 @@ const I18N = {
     directPl: "direct", lastPos: "Last position", lastHeard: "Last heard", relayedWord: "relayed", maxDist: "Max distance"
   },
   es: {
-    appTitle: "MeshCover", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
+    appTitle: "MeshCover", tagline: "Mapa de cobertura para redes Meshtastic", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
     openTitle: "Añadir el registro de paquetes exportado de la app Meshtastic (.txt), o CSV y GPX. Cada archivo se suma a lo que ya hay en el mapa",
     clearTitle: "Quitar del mapa todo lo abierto",
     node: "Nodo", allNodes: "Todos los nodos", view: "Vista",
