@@ -246,8 +246,8 @@
   <!-- fila 1: las dos vistas de cobertura -->
   <div class="btns viewrow">
     <span class="seg" role="group" data-i18n-aria="view">
-      <button id="vGrid" data-i18n-title="gridTitle"><span class="em">⬇️</span> <span data-i18n="grid">Reception coverage</span></button>
-      <button id="vTx" data-i18n-title="txViewTitle"><span class="em">⬆️</span> <span data-i18n="txView">Transmission coverage</span></button>
+      <button id="vGrid" data-i18n-title="gridTitle"><span class="em">⬇️</span> <span data-i18n="grid">Reception</span></button>
+      <button id="vTx" data-i18n-title="txViewTitle"><span class="em">⬆️</span> <span data-i18n="txView">Transmission</span></button>
       <button id="vCmp" data-i18n-title="cmpTitle" hidden><span class="em">⚖️</span> <span data-i18n="cmp">Compare</span></button>
     </span>
     <!-- el mapa de cobertura se carga siempre; el botón ya no se muestra -->
@@ -329,7 +329,7 @@
     <div class="mbody" id="helpBody">
     <div class="page" data-p="0" data-lang="es" hidden>
       <h3>🎯 Para qué sirve</h3>
-      <div>Dibuja un <b>mapa de cobertura</b> a partir del registro que exporta la <b>app oficial de Android</b>: dónde oyes a la red (⬇️ Cobertura recepción) y dónde la red te oye a ti (⬆️ Cobertura transmisión). Todo se analiza en tu navegador.</div>
+      <div>Dibuja un <b>mapa de cobertura</b> a partir del registro que exporta la <b>app oficial de Android</b>: dónde oyes a la red (⬇️ Recepción) y dónde la red te oye a ti (⬆️ Transmisión). Todo se analiza en tu navegador.</div>
       <h3>📊 Qué ves</h3>
       <ul>
         <li>Celdas de color según la señal: <b>verde</b> buena, <b>amarillo</b> media, <b>rojo</b> mala. <b>Gris</b>: pasaste y no llegó nada.</li>
@@ -355,7 +355,7 @@
       <ol>
         <li>En la app: Ajustes → panel de depuración → <b>exportar</b>.</li>
         <li>Aquí: <b>📂 Añadir registros</b> y elige el <code>.txt</code>, y el GPX si lo tienes (o arrástralos). Puedes sumar varios.</li>
-        <li>Elige la vista: <b>⬇️ Cobertura recepción</b> o <b>⬆️ Cobertura transmisión</b>.</li>
+        <li>Elige la vista: <b>⬇️ Recepción</b> o <b>⬆️ Transmisión</b>.</li>
       </ol>
       <h3>Controles</h3>
       <ul>
@@ -433,7 +433,7 @@
 
     <div class="page" data-p="0" data-lang="en" hidden>
       <h3>🎯 What it is for</h3>
-      <div>Draws a <b>coverage map</b> from the log exported by the <b>official Android app</b>: where you hear the mesh (⬇️ Reception coverage) and where the mesh hears you (⬆️ Transmission coverage). Everything is analysed in your browser.</div>
+      <div>Draws a <b>coverage map</b> from the log exported by the <b>official Android app</b>: where you hear the mesh (⬇️ Reception) and where the mesh hears you (⬆️ Transmission). Everything is analysed in your browser.</div>
       <h3>📊 What you see</h3>
       <ul>
         <li>Cells coloured by signal: <b>green</b> good, <b>yellow</b> medium, <b>red</b> bad. <b>Grey</b>: you passed and nothing arrived.</li>
@@ -459,7 +459,7 @@
       <ol>
         <li>In the app: Settings → debug panel → <b>export</b>.</li>
         <li>Here: <b>📂 Add Logs</b> and pick the <code>.txt</code>, plus the GPX if you have one (or drag them in). You can add several.</li>
-        <li>Pick the view: <b>⬇️ Reception coverage</b> or <b>⬆️ Transmission coverage</b>.</li>
+        <li>Pick the view: <b>⬇️ Reception</b> or <b>⬆️ Transmission</b>.</li>
       </ol>
       <h3>Controls</h3>
       <ul>
@@ -578,7 +578,7 @@ const I18N = {
     openTitle: "Add the packet log exported from the Meshtastic app (.txt), or CSV and GPX files. Each file adds to what is already on the map",
     clearTitle: "Remove everything opened from the map",
     node: "Node", allNodes: "All nodes", view: "View",
-    grid: "Reception coverage", cmp: "Compare", cmpTitle: "Compare two spreading factors (SF) cell by cell", vs: "vs", cmpA: "First SF", cmpB: "Second SF",
+    grid: "Reception", cmp: "Compare", cmpTitle: "Compare two spreading factors (SF) cell by cell", vs: "vs", cmpA: "First SF", cmpB: "Second SF",
     cmpBoth: "Both", cmpOnly: sf => "Only SF" + sf, cmpNone: "Neither",
     cmpHead: (a, b) => "SF" + a + " vs SF" + b + " on the same route",
     cmpHeadAll: l => l.map(sf => "SF" + sf).join(" · ") + " on the same route",
@@ -609,7 +609,7 @@ const I18N = {
     medSnr: (m, w, b) => "Median SNR " + m + " dB (worst " + w + ", best " + b + ")",
     medRssi: m => "Median RSSI " + m + " dBm", directOnly: "direct only", timeInCell: "Time in cell",
     noRxText: "You passed here and no packet arrived.", noRxComm: "Routes passed here and nothing was heard directly from a relaying node.",
-    txView: "Transmission coverage", txViewTitle: "Transmission: did the mesh hear the messages you sent? (cells by messages sent)",
+    txView: "Transmission", txViewTitle: "Transmission: did the mesh hear the messages you sent? (cells by messages sent)",
     txLgHead: "Transmission (confirmed sends):", txLgAll: "≥ 75 %", txLgSome: "25–75 %", txLgNever: "< 25 %", txLgNone: "None",
     txTitle: "Transmission", txCell: (a, n) => a + " of " + n + " messages reached the mesh", txMsg: "Message sent",
     txOk: "✓ The mesh heard it: a node relayed or acknowledged it.", txKo: "✗ Nobody relayed it after 3 tries.", lgTx: "Message sent: mesh heard it / nobody",
@@ -650,7 +650,7 @@ const I18N = {
     openTitle: "Añadir el registro de paquetes exportado de la app Meshtastic (.txt), o CSV y GPX. Cada archivo se suma a lo que ya hay en el mapa",
     clearTitle: "Quitar del mapa todo lo abierto",
     node: "Nodo", allNodes: "Todos los nodos", view: "Vista",
-    grid: "Cobertura recepción", cmp: "Comparar", cmpTitle: "Comparar dos factores de dispersión (SF) celda a celda", vs: "frente a", cmpA: "Primer SF", cmpB: "Segundo SF",
+    grid: "Recepción", cmp: "Comparar", cmpTitle: "Comparar dos factores de dispersión (SF) celda a celda", vs: "frente a", cmpA: "Primer SF", cmpB: "Segundo SF",
     cmpBoth: "Los dos", cmpOnly: sf => "Solo SF" + sf, cmpNone: "Ninguno",
     cmpHead: (a, b) => "SF" + a + " frente a SF" + b + " en la misma ruta",
     cmpHeadAll: l => l.map(sf => "SF" + sf).join(" · ") + " en la misma ruta",
@@ -681,7 +681,7 @@ const I18N = {
     medSnr: (m, w, b) => "SNR mediano " + m + " dB (peor " + w + ", mejor " + b + ")",
     medRssi: m => "RSSI mediano " + m + " dBm", directOnly: "solo directos", timeInCell: "Tiempo en la celda",
     noRxText: "Pasaste por aquí y no llegó ningún paquete.", noRxComm: "Han pasado recorridos por aquí y no se oyó directamente a ningún nodo que repita.",
-    txView: "Cobertura transmisión", txViewTitle: "Transmisión: ¿la red oyó los mensajes que enviaste? (celdas según los mensajes enviados)",
+    txView: "Transmisión", txViewTitle: "Transmisión: ¿la red oyó los mensajes que enviaste? (celdas según los mensajes enviados)",
     txLgHead: "Transmisión (envíos confirmados):", txLgAll: "≥ 75 %", txLgSome: "25–75 %", txLgNever: "< 25 %", txLgNone: "Ninguno",
     txTitle: "Transmisión", txCell: (a, n) => a + " de " + n + " mensajes llegaron a la red", txMsg: "Mensaje enviado",
     txOk: "✓ La red lo oyó: un nodo lo retransmitió o lo confirmó.", txKo: "✗ Nadie lo retransmitió tras 3 intentos.", lgTx: "Mensaje enviado: la red lo oyó / nadie",
