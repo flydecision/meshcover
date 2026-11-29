@@ -187,6 +187,7 @@
   .exppanel a, #helpBody a { color:#7fb8ff; }
   .expbtns { display:flex; flex-wrap:wrap; gap:8px; }
   #expUpMsg { margin-top:8px; color:#7fd49a; }
+  #btnExpUp { background:#1f7a45; }   /* publicar: verde, el paso definitivo */
   .expbtns button { height:29px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; }
   #tblNote { color:#9aa4b2; margin:10px 0 6px; line-height:1.4; }
   .combo-list .none { padding:8px 10px; color:#9aa4b2; }
@@ -218,7 +219,7 @@
   /* botones que se quedan pulsados (vista y mapa de cobertura): hundidos, con borde azul por dentro */
   .seg button.on, #btnCommunity.on { background:#2f7df6; color:#fff; font-weight:400; box-shadow:inset 0 2px 4px #0008; }
   .seg button:not(.on) { background:#34465c; }
-  .actrow button.vw.on { background:#2f7df6; color:#fff; font-weight:400; box-shadow:inset 0 2px 4px #0008; }
+  .actrow button.vw.on, #btnExport.on { background:#2f7df6; color:#fff; font-weight:400; box-shadow:inset 0 2px 4px #0008; }
   /* deslizador de celda con el mismo aspecto que el de saltos (un solo botón) */
   .filt.cellf { margin:0; gap:6px; }
   .filt.cellf .dual { flex:0 0 110px; width:110px; min-width:0; }
@@ -274,7 +275,7 @@
     <button id="oRx" class="sec vw" data-i18n-title="gridTitle" hidden><span data-i18n="seeRx">See ⬇️ Rx</span></button>
     <button id="oTx" class="sec vw" data-i18n-title="txViewTitle" hidden><span data-i18n="seeTx">See ⬆️ Tx</span></button>
     <button id="btnClear" class="sec" data-i18n-title="clearTitle" hidden>🗑 <span data-i18n="clear">Clear</span></button>
-    <button id="btnExport" class="sec" data-i18n-title="exportTitle" hidden>💾 <span data-i18n="exportBtn">Export coverage</span></button>
+    <button id="btnExport" class="sec" data-i18n-title="exportTitle" hidden><span data-i18n="exportBtn">💾 Save / 🌍 Publish</span></button>
     <input type="file" id="fileAny" accept=".csv,.gpx,.txt,.json,text/csv,text/plain,application/gpx+xml,application/xml,text/xml,application/json" multiple hidden>
   </div>
   <!-- fila 3: nodo y antigüedad, uno al lado del otro -->
@@ -410,7 +411,7 @@
         <li>Haz el recorrido que quieras mapear con el móvil conectado al nodo. Puedes llevar la pantalla apagada si la app no tiene restricciones de batería.</li>
         <li>Al terminar, exporta el registro: Ajustes › Panel de depuración › botón ⬇️ (Exportar registros), y guárdalo en una carpeta del móvil (por ejemplo, Download).</li>
         <li>En MeshCover, abre el <code>.txt</code> del registro con <b>📂 Añadir registros</b>. Si grabaste el track del recorrido con otra app, abre a la vez o después el <code>.gpx</code> (MeshCover une los dos archivos).</li>
-        <li>Pulsa <b>💾 Exportar cobertura</b>.</li>
+        <li>Pulsa <b>💾 Guardar / 🌍 Publicar</b>.</li>
         <li>Pulsa <b>🌍 Publicar en el mapa</b>.</li>
       </ol>
       <hr class="hsep">
@@ -430,7 +431,7 @@
 
     <div class="page" data-p="5" data-lang="es" hidden>
       <h3>🔒 Privacidad</h3>
-      <div>Tus registros <b>no salen de tu dispositivo</b>. Solo se envía algo si pulsas <b>💾 Exportar cobertura</b> y luego <b>🌍 Publicar en el mapa</b>.</div>
+      <div>Tus registros <b>no salen de tu dispositivo</b>. Solo se envía algo si pulsas <b>💾 Guardar / 🌍 Publicar</b> y luego <b>🌍 Publicar en el mapa</b>.</div>
       <h3>📦 Qué se sube</h3>
       <ul>
         <li>Celdas de 250 m con los paquetes recibidos y, por nodo oído, su id (sin nombre), SNR, RSSI y SF. Los nodos con «OK to MQTT» desactivado van sin id.</li>
@@ -514,7 +515,7 @@
         <li>Do the route you want to map with the phone connected to the node. You can keep the screen off if the app has no battery restrictions.</li>
         <li>When you finish, export the log: Settings › Debug panel › ⬇️ button (Export logs), and save it to a phone folder (for example, Download).</li>
         <li>In MeshCover, open the log <code>.txt</code> with <b>📂 Add Logs</b>. If you recorded the route track with another app, open the <code>.gpx</code> at the same time or afterwards (MeshCover joins both files).</li>
-        <li>Press <b>💾 Export coverage</b>.</li>
+        <li>Press <b>💾 Save / 🌍 Publish</b>.</li>
         <li>Press <b>🌍 Publish on the map</b>.</li>
       </ol>
       <hr class="hsep">
@@ -534,7 +535,7 @@
 
     <div class="page" data-p="5" data-lang="en" hidden>
       <h3>🔒 Privacy</h3>
-      <div>Your logs <b>never leave your device</b>. Something is sent only if you press <b>💾 Export coverage</b> and then <b>🌍 Publish on the map</b>.</div>
+      <div>Your logs <b>never leave your device</b>. Something is sent only if you press <b>💾 Save / 🌍 Publish</b> and then <b>🌍 Publish on the map</b>.</div>
       <h3>📦 What is uploaded</h3>
       <ul>
         <li>250 m cells with the packets received and, per node heard, its id (no name), SNR, RSSI and SF. Nodes with «OK to MQTT» off go without id.</li>
@@ -646,7 +647,7 @@ const I18N = {
     upOk: n => "✅ Uploaded: " + n + " cells added to the coverage map. Thanks!", upBusy: "Uploading…",
     upErr: m => "Could not upload (" + m + ").", upRate: "too many uploads from your connection, try again in an hour", upDup: "this file is already on the coverage map",
     commEmpty: "The coverage map is still empty.", commErr: m => "Could not load the coverage map (" + m + ").", commName: "Coverage map",
-    exportBtn: "Export coverage", exportTitle: "Save the coverage of what is open as an anonymous file to share",
+    exportBtn: "💾 Save / 🌍 Publish", exportTitle: "Save the coverage of what is open as an anonymous file to share",
     expGo: "Save to my device",
     expNoData: "Add a log of your own first (📂 Add Logs): the coverage map you are viewing is not exported.", expEmpty: "There are no cells to export.",
     errJson: "it is not a coverage file from this page", impCov: n => "Imported coverage · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " cells imported",
@@ -718,7 +719,7 @@ const I18N = {
     upOk: n => "✅ Subido: " + n + " celdas añadidas al mapa de cobertura. ¡Gracias!", upBusy: "Subiendo…",
     upErr: m => "No se pudo subir (" + m + ").", upRate: "demasiadas subidas desde tu conexión, prueba dentro de una hora", upDup: "este archivo ya está en el mapa de cobertura",
     commEmpty: "El mapa de cobertura aún está vacío.", commErr: m => "No se pudo cargar el mapa de cobertura (" + m + ").", commName: "Mapa de cobertura",
-    exportBtn: "Exportar cobertura", exportTitle: "Guardar la cobertura de lo abierto en un archivo anónimo para compartir",
+    exportBtn: "💾 Guardar / 🌍 Publicar", exportTitle: "Guardar la cobertura de lo abierto en un archivo anónimo para compartir",
     expGo: "Guardar en mi equipo",
     expNoData: "Añade antes un registro tuyo (📂 Añadir registros): el mapa de cobertura que ves no se exporta.", expEmpty: "No hay celdas que exportar.",
     errJson: "no es un archivo de cobertura de esta página", impCov: n => "Cobertura importada · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " celdas importadas",
@@ -2220,7 +2221,7 @@ function openExport() {
   // la vista previa muestra solo lo propio: el mapa de cobertura se quita mientras tanto y vuelve al cerrar
   if (!expPreview) expPreview = { selFrom, mapView, minHops, maxHops, comm: commOn };
   if (commOn) { dropCommunity(); setCommBtn(false); $("ageWrap").hidden = true; refreshFromSelect(); }
-  $("expPanel").hidden = false; $("mapBox").classList.add("exporting");
+  $("expPanel").hidden = false; $("mapBox").classList.add("exporting"); $("btnExport").classList.add("on");
   if ([...$("selFrom").options].some(o => o.value === "h*")) selFrom = "h*";
   minHops = 0; maxHops = 7;
   mapView = "grid"; showView();
@@ -2230,7 +2231,7 @@ function openExport() {
   if (map && pts.length && privRadius() > 0) map.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(0.5), { maxZoom: 15, duration: 0.6 });
 }
 function closeExport() {
-  $("expPanel").hidden = true; $("mapBox").classList.remove("exporting"); if (expLayer) expLayer.clearLayers();
+  $("expPanel").hidden = true; $("mapBox").classList.remove("exporting"); $("btnExport").classList.remove("on"); if (expLayer) expLayer.clearLayers();
   if (!expPreview) return;
   const p = expPreview; expPreview = null;
   selFrom = p.selFrom; mapView = p.mapView; minHops = p.minHops; maxHops = p.maxHops;
