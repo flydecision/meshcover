@@ -285,7 +285,7 @@
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
-    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Download file</span></button><button id="btnExpUp">☁️ <span data-i18n="expUp">Upload to MeshCover map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to my device</span></button><button id="btnExpUp">🌍 <span data-i18n="expUp">Publish on the map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
     <div id="expInfo" hidden></div>
     <div id="expUpMsg" hidden></div>
   </div>
@@ -411,7 +411,7 @@
         <li>Al terminar, exporta el registro: Ajustes › Panel de depuración › botón ⬇️ (Exportar registros), y guárdalo en una carpeta del móvil (por ejemplo, Download).</li>
         <li>En MeshCover, abre el <code>.txt</code> del registro con <b>📂 Añadir registros</b>. Si grabaste el track del recorrido con otra app, abre a la vez o después el <code>.gpx</code> (MeshCover une los dos archivos).</li>
         <li>Pulsa <b>💾 Exportar cobertura</b>.</li>
-        <li>Pulsa <b>☁️ Subir al mapa MeshCover</b>.</li>
+        <li>Pulsa <b>🌍 Publicar en el mapa</b>.</li>
       </ol>
       <hr class="hsep">
       <h3>⬆️ Cobertura de transmisión</h3>
@@ -430,7 +430,7 @@
 
     <div class="page" data-p="5" data-lang="es" hidden>
       <h3>🔒 Privacidad</h3>
-      <div>Tus registros <b>no salen de tu dispositivo</b>. Solo se envía algo si pulsas <b>💾 Exportar cobertura</b> y luego <b>☁️ Subir al mapa MeshCover</b>.</div>
+      <div>Tus registros <b>no salen de tu dispositivo</b>. Solo se envía algo si pulsas <b>💾 Exportar cobertura</b> y luego <b>🌍 Publicar en el mapa</b>.</div>
       <h3>📦 Qué se sube</h3>
       <ul>
         <li>Celdas de 250 m con los paquetes recibidos y, por nodo oído, su id (sin nombre), SNR, RSSI y SF. Los nodos con «OK to MQTT» desactivado van sin id.</li>
@@ -441,7 +441,7 @@
         <li>Ni el recorrido, ni horas, ni tu nombre o tu nodo.</li>
         <li>El mapa público solo muestra franjas aproximadas, nunca números exactos.</li>
       </ul>
-      <div><b>💾 Descargar archivo</b> guarda exactamente lo que se subiría, para revisarlo antes. Para retirar algo, abre una incidencia en <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
+      <div><b>💾 Guardar en mi equipo</b> guarda exactamente lo que se subiría, para revisarlo antes. Para retirar algo, abre una incidencia en <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
       <div style="margin-top:6px">Si no quieres que se vea alguna zona, como tu casa, <b>empieza y termina de grabar fuera de ella</b>: borra el registro anterior en la app (Ajustes › Panel de depuración › 🗑️) al salir de esa zona y exporta el registro antes de volver a entrar.</div>
     </div>
 
@@ -515,7 +515,7 @@
         <li>When you finish, export the log: Settings › Debug panel › ⬇️ button (Export logs), and save it to a phone folder (for example, Download).</li>
         <li>In MeshCover, open the log <code>.txt</code> with <b>📂 Add Logs</b>. If you recorded the route track with another app, open the <code>.gpx</code> at the same time or afterwards (MeshCover joins both files).</li>
         <li>Press <b>💾 Export coverage</b>.</li>
-        <li>Press <b>☁️ Upload to MeshCover map</b>.</li>
+        <li>Press <b>🌍 Publish on the map</b>.</li>
       </ol>
       <hr class="hsep">
       <h3>⬆️ Transmission coverage</h3>
@@ -534,7 +534,7 @@
 
     <div class="page" data-p="5" data-lang="en" hidden>
       <h3>🔒 Privacy</h3>
-      <div>Your logs <b>never leave your device</b>. Something is sent only if you press <b>💾 Export coverage</b> and then <b>☁️ Upload to MeshCover map</b>.</div>
+      <div>Your logs <b>never leave your device</b>. Something is sent only if you press <b>💾 Export coverage</b> and then <b>🌍 Publish on the map</b>.</div>
       <h3>📦 What is uploaded</h3>
       <ul>
         <li>250 m cells with the packets received and, per node heard, its id (no name), SNR, RSSI and SF. Nodes with «OK to MQTT» off go without id.</li>
@@ -545,7 +545,7 @@
         <li>Not the route, times, your name or your node.</li>
         <li>The public map only shows approximate ranges, never exact numbers.</li>
       </ul>
-      <div><b>💾 Download file</b> saves exactly what would be uploaded, so you can check it first. To have something removed, open an issue on <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
+      <div><b>💾 Save to my device</b> saves exactly what would be uploaded, so you can check it first. To have something removed, open an issue on <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
       <div style="margin-top:6px">If you do not want an area to show, such as your home, <b>start and stop recording outside it</b>: clear the previous log in the app (Settings › Debug panel › 🗑️) once you leave that area, and export the log before going back in.</div>
     </div>
     </div>
@@ -642,12 +642,12 @@ const I18N = {
     nodeSearch: "Search node", noMatch: "No node matches",
     ageTitle: "Age of the coverage map data", ageAll: "📅 All data", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
     communityBtn: "Coverage map", communityTitle: "Add the shared coverage map uploaded by everyone",
-    expUp: "Upload to MeshCover map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Download file» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
+    expUp: "Publish on the map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Save to my device» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
     upOk: n => "✅ Uploaded: " + n + " cells added to the coverage map. Thanks!", upBusy: "Uploading…",
     upErr: m => "Could not upload (" + m + ").", upRate: "too many uploads from your connection, try again in an hour", upDup: "this file is already on the coverage map",
     commEmpty: "The coverage map is still empty.", commErr: m => "Could not load the coverage map (" + m + ").", commName: "Coverage map",
     exportBtn: "Export coverage", exportTitle: "Save the coverage of what is open as an anonymous file to share",
-    expGo: "Download file",
+    expGo: "Save to my device",
     expNoData: "Add a log of your own first (📂 Add Logs): the coverage map you are viewing is not exported.", expEmpty: "There are no cells to export.",
     errJson: "it is not a coverage file from this page", impCov: n => "Imported coverage · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " cells imported",
     heardNote: n => "📶 Packets heard directly from " + n + ": its own and the ones it relayed from other nodes. The Node column is the original sender.",
@@ -714,12 +714,12 @@ const I18N = {
     nodeSearch: "Buscar nodo", noMatch: "Ningún nodo coincide",
     ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "📅 Todos los datos", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
     communityBtn: "Mapa de cobertura", communityTitle: "Añadir el mapa de cobertura compartido que ha subido todo el mundo",
-    expUp: "Subir al mapa MeshCover", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Descargar archivo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
+    expUp: "Publicar en el mapa", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Guardar en mi equipo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
     upOk: n => "✅ Subido: " + n + " celdas añadidas al mapa de cobertura. ¡Gracias!", upBusy: "Subiendo…",
     upErr: m => "No se pudo subir (" + m + ").", upRate: "demasiadas subidas desde tu conexión, prueba dentro de una hora", upDup: "este archivo ya está en el mapa de cobertura",
     commEmpty: "El mapa de cobertura aún está vacío.", commErr: m => "No se pudo cargar el mapa de cobertura (" + m + ").", commName: "Mapa de cobertura",
     exportBtn: "Exportar cobertura", exportTitle: "Guardar la cobertura de lo abierto en un archivo anónimo para compartir",
-    expGo: "Descargar archivo",
+    expGo: "Guardar en mi equipo",
     expNoData: "Añade antes un registro tuyo (📂 Añadir registros): el mapa de cobertura que ves no se exporta.", expEmpty: "No hay celdas que exportar.",
     errJson: "no es un archivo de cobertura de esta página", impCov: n => "Cobertura importada · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " celdas importadas",
     heardNote: n => "📶 Paquetes oídos directamente de " + n + ": los suyos y los que repitió de otros nodos. La columna Nodo es el emisor original.",
