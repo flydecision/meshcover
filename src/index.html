@@ -154,11 +154,10 @@
   .filt.nodesel { display:inline-flex; margin:0; gap:6px; flex:0 1 auto; min-width:0; }
   /* selector de nodo con buscador: campo de texto + lista desplegable filtrada */
   .combo { position:relative; flex:1 1 auto; min-width:0; max-width:200px; width:200px; display:inline-flex; }
-  .combo input { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 47px; font-size:16px; color:#e6e9ee;
+  .combo input { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
                  background:#34465c; border:1px solid #34465c; border-radius:8px; text-overflow:ellipsis; }
   /* embudo de «filtro» delante de los dos desplegables del mapa */
   .combo .ficon { position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#c9d1db; display:flex; }
-  .combo .cicon { position:absolute; left:25px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:16px; line-height:1; }
   /* desplegables con el fondo de los botones; en negrita si no es «todos…» */
   .filt.agef select { background:#34465c; border-color:#34465c; color:#e6e9ee; }
   .combo input.chosen, .filt.agef select.chosen { font-weight:700; }
@@ -171,10 +170,10 @@
   #selLang, #selAge { -webkit-appearance:none; appearance:none; cursor:pointer; padding-right:26px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6' fill='none' stroke='%23e6e9ee' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right 9px center; background-size:10px 6px; }
-  #selAge { padding-left:25px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23c9d1db' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M1.5 2h9L7 6.3V10L5 11V6.3z'/%3E%3C/svg%3E"),
+  #selAge { padding-left:30px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='16' height='16' fill='none' stroke='%23c9d1db' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M1.5 2h9L7 6.3V10L5 11V6.3z'/%3E%3C/svg%3E"),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6' fill='none' stroke='%23e6e9ee' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
-    background-position:left 8px center, right 9px center; background-size:12px 12px, 10px 6px; }
+    background-position:left 8px center, right 9px center; background-size:16px 16px, 10px 6px; }
   /* maximizado: separación entre Recepción/Transmisión y los desplegables */
   #mapBox.max .btns.viewrow { margin:0 0 8px; }
   #mapBox.exporting .nodesel { display:none; }
@@ -293,9 +292,9 @@
   </div>
   <!-- fila 3: nodo y antigüedad, uno al lado del otro -->
   <div class="mapopts">
-    <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><span class="cicon">📡</span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
+    <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
-    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">All dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
+    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">Dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
@@ -605,7 +604,7 @@ const I18N = {
     appTitle: "MeshCover", tagline: "Meshtastic coverage (unofficial)", reload: "Reload the page", help: "Help", close: "Close", open: "Add Logs", clear: "Clear", ok: "OK", seeRx: "See ⬇️ Rx", seeTx: "See ⬆️ Tx", noTxData: "Your logs have no sent messages. To measure transmission, send a short message to your private channel now and then during the route.", noTxPos: "Your sent messages have no position. Open the GPX of the route too.",
     openTitle: "Add the packet log exported from the Meshtastic app (.txt), or CSV and GPX files. Each file adds to what is already on the map",
     clearTitle: "Remove everything opened from the map",
-    node: "Node", allNodes: "All nodes", view: "View",
+    node: "Node", allNodes: "Nodes", view: "View",
     grid: "Reception", cmp: "Compare", cmpTitle: "Compare two spreading factors (SF) cell by cell", vs: "vs", cmpA: "First SF", cmpB: "Second SF",
     cmpBoth: "Both", cmpOnly: sf => "Only SF" + sf, cmpNone: "Neither",
     cmpHead: (a, b) => "SF" + a + " vs SF" + b + " on the same route",
@@ -654,7 +653,7 @@ const I18N = {
     dropHere: "📂 Drop the files here", lowPrec: m => "⚠️ Your node's positions come with reduced precision (~" + m + "), so they are not used for the route or the cells. In the app, turn on position with full precision only on a channel of your own with a key (primary or secondary), and turn it off on the public channel.", errGpx: "the file is not a valid GPX",
     errNoTrack: "it has no track points", errOpen: (f, m) => "Could not open " + f + ": " + m,
     nodeSearch: "Search node", noMatch: "No node matches",
-    ageTitle: "Age of the coverage map data", ageAll: "📅 All dates", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
+    ageTitle: "Age of the coverage map data", ageAll: "Dates", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
     communityBtn: "Coverage map", communityTitle: "Add the shared coverage map uploaded by everyone",
     expUp: "Publish on the map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Save to my device» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
     upOk: n => "✅ Uploaded: " + n + " cells added to the coverage map. Thanks!", upBusy: "Uploading…",
@@ -677,7 +676,7 @@ const I18N = {
     appTitle: "MeshCover", tagline: "Cobertura Meshtastic (no oficial)", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
     openTitle: "Añadir el registro de paquetes exportado de la app Meshtastic (.txt), o CSV y GPX. Cada archivo se suma a lo que ya hay en el mapa",
     clearTitle: "Quitar del mapa todo lo abierto",
-    node: "Nodo", allNodes: "Todos los nodos", view: "Vista",
+    node: "Nodo", allNodes: "Nodos", view: "Vista",
     grid: "Recepción", cmp: "Comparar", cmpTitle: "Comparar dos factores de dispersión (SF) celda a celda", vs: "frente a", cmpA: "Primer SF", cmpB: "Segundo SF",
     cmpBoth: "Los dos", cmpOnly: sf => "Solo SF" + sf, cmpNone: "Ninguno",
     cmpHead: (a, b) => "SF" + a + " frente a SF" + b + " en la misma ruta",
@@ -726,7 +725,7 @@ const I18N = {
     dropHere: "📂 Suelta aquí los archivos", lowPrec: m => "⚠️ Las posiciones de tu nodo vienen con precisión reducida (~" + m + "), así que no se usan para el recorrido ni para las celdas. En la app, activa la posición con precisión completa solo en un canal propio con clave (primario o secundario), y desactívala en el público.", errGpx: "el archivo no es un GPX válido",
     errNoTrack: "no tiene puntos de recorrido", errOpen: (f, m) => "No se pudo abrir " + f + ": " + m,
     nodeSearch: "Buscar nodo", noMatch: "Ningún nodo coincide",
-    ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "📅 Todas las fechas", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
+    ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "Fechas", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
     communityBtn: "Mapa de cobertura", communityTitle: "Añadir el mapa de cobertura compartido que ha subido todo el mundo",
     expUp: "Publicar en el mapa", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Guardar en mi equipo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
     upOk: n => "✅ Subido: " + n + " celdas añadidas al mapa de cobertura. ¡Gracias!", upBusy: "Subiendo…",
