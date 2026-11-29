@@ -42,6 +42,13 @@
   table { border-collapse:collapse; width:100%; font-size:16px; font-variant-numeric:tabular-nums; }
   th, td { padding:5px 8px; text-align:right; border-bottom:1px solid #232b36; white-space:nowrap; }
   th { background:#1a2029; color:#9aa4b2; position:sticky; top:0; text-align:left; }
+  /* cabeceras ordenables con los triangulitos ▲▼ */
+  th.sort { cursor:pointer; user-select:none; }
+  th.sort:hover { color:#e6e9ee; }
+  th.sort::after { content:"▲▼"; font-size:9px; letter-spacing:-1px; margin-left:4px; opacity:.35; vertical-align:1px; }
+  th.sort.asc::after { content:"▲"; opacity:1; color:#7fb8ff; }
+  th.sort.desc::after { content:"▼"; opacity:1; color:#7fb8ff; }
+  th.sort.asc, th.sort.desc { color:#e6e9ee; }
   td.tl { text-align:left; }
   td.nodo { max-width:100px; overflow:hidden; text-overflow:ellipsis; }
   /* barra de desplazamiento visible y sombra a la derecha si hay más columnas */
@@ -147,9 +154,11 @@
   .filt.nodesel { display:inline-flex; margin:0; gap:6px; flex:0 1 auto; min-width:0; }
   /* selector de nodo con buscador: campo de texto + lista desplegable filtrada */
   .combo { position:relative; flex:1 1 auto; min-width:0; max-width:200px; width:200px; display:inline-flex; }
-  .combo input { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
+  .combo input { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 47px; font-size:16px; color:#e6e9ee;
                  background:#34465c; border:1px solid #34465c; border-radius:8px; text-overflow:ellipsis; }
-  .combo .cicon { position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:16px; line-height:1; }
+  /* embudo de «filtro» delante de los dos desplegables del mapa */
+  .combo .ficon { position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#c9d1db; display:flex; }
+  .combo .cicon { position:absolute; left:25px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:16px; line-height:1; }
   /* desplegables con el fondo de los botones; en negrita si no es «todos…» */
   .filt.agef select { background:#34465c; border-color:#34465c; color:#e6e9ee; }
   .combo input.chosen, .filt.agef select.chosen { font-weight:700; }
@@ -162,6 +171,10 @@
   #selLang, #selAge { -webkit-appearance:none; appearance:none; cursor:pointer; padding-right:26px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6' fill='none' stroke='%23e6e9ee' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right 9px center; background-size:10px 6px; }
+  #selAge { padding-left:25px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23c9d1db' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M1.5 2h9L7 6.3V10L5 11V6.3z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6' fill='none' stroke='%23e6e9ee' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-position:left 8px center, right 9px center; background-size:12px 12px, 10px 6px; }
   /* maximizado: separación entre Recepción/Transmisión y los desplegables */
   #mapBox.max .btns.viewrow { margin:0 0 8px; }
   #mapBox.exporting .nodesel { display:none; }
@@ -280,9 +293,9 @@
   </div>
   <!-- fila 3: nodo y antigüedad, uno al lado del otro -->
   <div class="mapopts">
-    <span class="filt nodesel"><span class="combo"><span class="cicon">📡</span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
+    <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><span class="cicon">📡</span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
-    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">All data</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
+    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">All dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
@@ -311,7 +324,7 @@
 <div class="tbltop" id="tblTop" hidden><div id="tblTopIn"></div></div>
 <div class="tblwrap" id="tblWrap">
 <table id="tbl">
-  <thead><tr><th data-i18n="thDate">Date and time</th><th data-i18n="node">Node</th><th data-i18n="thType">Type</th><th>SNR</th><th>RSSI</th><th>Dist</th><th data-i18n="hops">Hops</th></tr></thead>
+  <thead><tr><th data-k="ms"><span data-i18n="thDate">Date and time</span></th><th data-k="node"><span data-i18n="node">Node</span></th><th data-k="type"><span data-i18n="thType">Type</span></th><th data-k="snr">SNR</th><th data-k="rssi">RSSI</th><th data-k="dist">Dist</th><th data-k="hops"><span data-i18n="hops">Hops</span></th></tr></thead>
   <tbody id="tbody"></tbody>
 </table>
 </div>
@@ -641,7 +654,7 @@ const I18N = {
     dropHere: "📂 Drop the files here", lowPrec: m => "⚠️ Your node's positions come with reduced precision (~" + m + "), so they are not used for the route or the cells. In the app, turn on position with full precision only on a channel of your own with a key (primary or secondary), and turn it off on the public channel.", errGpx: "the file is not a valid GPX",
     errNoTrack: "it has no track points", errOpen: (f, m) => "Could not open " + f + ": " + m,
     nodeSearch: "Search node", noMatch: "No node matches",
-    ageTitle: "Age of the coverage map data", ageAll: "📅 All data", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
+    ageTitle: "Age of the coverage map data", ageAll: "📅 All dates", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
     communityBtn: "Coverage map", communityTitle: "Add the shared coverage map uploaded by everyone",
     expUp: "Publish on the map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Save to my device» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
     upOk: n => "✅ Uploaded: " + n + " cells added to the coverage map. Thanks!", upBusy: "Uploading…",
@@ -713,7 +726,7 @@ const I18N = {
     dropHere: "📂 Suelta aquí los archivos", lowPrec: m => "⚠️ Las posiciones de tu nodo vienen con precisión reducida (~" + m + "), así que no se usan para el recorrido ni para las celdas. En la app, activa la posición con precisión completa solo en un canal propio con clave (primario o secundario), y desactívala en el público.", errGpx: "el archivo no es un GPX válido",
     errNoTrack: "no tiene puntos de recorrido", errOpen: (f, m) => "No se pudo abrir " + f + ": " + m,
     nodeSearch: "Buscar nodo", noMatch: "Ningún nodo coincide",
-    ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "📅 Todos los datos", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
+    ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "📅 Todas las fechas", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
     communityBtn: "Mapa de cobertura", communityTitle: "Añadir el mapa de cobertura compartido que ha subido todo el mundo",
     expUp: "Publicar en el mapa", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Guardar en mi equipo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
     upOk: n => "✅ Subido: " + n + " celdas añadidas al mapa de cobertura. ¡Gracias!", upBusy: "Subiendo…",
@@ -940,7 +953,9 @@ function render() {
   $("tblNote").hidden = !heardMode();
   if (heardMode()) $("tblNote").innerHTML = selFrom === "h*" ? esc(t("heardNoteAll")) : t("heardNote", "<b>" + esc(bestNames.get(hn) || hexId(hn)) + "</b>");
   const tb = $("tbody");
-  const view = timed.slice(-100).reverse();   // las celdas importadas no van en la tabla
+  // las celdas importadas no van en la tabla; se ordena todo y se muestran las 100 primeras
+  const view = sortRows(timed).slice(0, 100);
+  for (const th of document.querySelectorAll("#tbl th[data-k]")) th.className = th.dataset.k === tblSort.k ? (tblSort.dir > 0 ? "sort asc" : "sort desc") : "sort";
   tb.innerHTML = view.map(r => "<tr><td class=\"tl\">" + fmtFecha(r.ms).slice(0, 5) + " " + RT.fmtTime(r.ms) + "</td><td class=\"tl nodo\" title=\"" + esc(nodeName(r) || "") + "\">" +
     esc(nodeName(r) || "—") + "</td><td class=\"tl\"><b>" + esc(r.seq != null ? "seq " + r.seq : (r.kind || "—")) + "</b></td><td>" +
     (r.snr === null ? "—" : r.snr.toFixed(1)) + "</td><td>" + (r.rssi === null ? "—" : r.rssi) + "</td><td>" +
@@ -952,6 +967,25 @@ function render() {
   if (sig !== lastMapSig) { lastMapSig = sig; mapDirty = true; }
   if (map) drawMap(false);
 }
+// Tabla ordenable: tocar una cabecera ordena por esa columna; otra vez, al revés. Lo vacío va siempre al final
+var tblSort = { k: "ms", dir: -1 };
+var SORT_VAL = { ms: r => r.ms, node: r => (nodeName(r) || "").toLowerCase() || null, type: r => r.seq != null ? "seq " + String(r.seq).padStart(9, "0") : (r.kind || null),
+  snr: r => r.snr, rssi: r => r.rssi, dist: r => (r.dist == null || isNaN(r.dist)) ? null : r.dist, hops: r => r.hops ?? null };
+function sortRows(rows) {
+  const f = SORT_VAL[tblSort.k], d = tblSort.dir;
+  return rows.map((r, i) => [f(r), i, r]).sort((a, b) => {
+    if (a[0] == null || b[0] == null) return a[0] == null ? (b[0] == null ? b[1] - a[1] : 1) : -1;
+    const c = typeof a[0] === "string" ? a[0].localeCompare(b[0]) : a[0] - b[0];
+    return c ? c * d : b[1] - a[1];   // empate: lo más reciente primero
+  }).map(x => x[2]);
+}
+document.querySelector("#tbl thead").addEventListener("click", e => {
+  const th = e.target.closest("th[data-k]"); if (!th) return;
+  const k = th.dataset.k;
+  // primera vez: fecha, SNR, RSSI, distancia y saltos de mayor a menor; nodo y tipo de la A a la Z
+  tblSort = tblSort.k === k ? { k, dir: -tblSort.dir } : { k, dir: k === "node" || k === "type" ? 1 : -1 };
+  render();
+});
 // Barra de desplazamiento también encima de la tabla (sincronizada con la de abajo)
 function syncTopScroll() {
   const w = $("tblWrap"), t = $("tblTop");
