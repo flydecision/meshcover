@@ -2,6 +2,7 @@
 # Sube solo la carpeta src/ por FTP cifrado (TLS obligatorio, puerto 21) o por SFTP (cualquier otro puerto),
 # con los mismos datos que .vscode/sftp.json. SFTP_HOST debe ser el nombre del certificado del servidor
 # (en Hostinger, uno que acabe en .hstgr.io), o la conexión FTP se rechaza.
+# Antes de subir comprueba que en SFTP_DIR ya está la web (index.html); si no, se para sin subir nada.
 # Nunca borra nada en el servidor: data/ (las subidas de la gente) no se toca.
 # Datos de conexión: Settings > Secrets and variables > Actions
 #   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD, SFTP_DIR (= remotePath de sftp.json)
@@ -43,6 +44,7 @@ jobs:
           fi
           PROTO=sftp; [ "${PORT:-21}" = 21 ] && PROTO=ftp
           lftp -c "
+            set cmd:fail-exit yes
             set sftp:auto-confirm yes
             set ftp:ssl-force yes
             set ftp:ssl-protect-data yes
@@ -50,5 +52,6 @@ jobs:
             set net:max-retries 2
             set net:timeout 20
             open --env-password -u \"$USER\" -p \"${PORT:-21}\" \"$PROTO://$HOST\"
+            cls \"$DIR/index.html\"
             mirror --reverse --verbose --exclude-glob data/ src/ \"$DIR\"
           "
