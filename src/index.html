@@ -193,6 +193,14 @@
   .exppanel a, #helpBody a { color:#7fb8ff; }
   .expbtns { display:flex; flex-wrap:wrap; gap:8px; }
   #expUpMsg { margin-top:8px; color:#7fd49a; }
+  /* ❌ Eliminar zonas */
+  .exptrim { margin-top:10px; }
+  .exptrim .trimlbl { display:flex; justify-content:space-between; gap:10px; color:#c9d1db; }
+  .exptrim .trimlbl b { color:#e6e9ee; }
+  .filt.trimf { display:flex; margin:4px 0 2px; }
+  .filt.trimf .dual { max-width:none; flex:1 1 auto; }
+  .filt .dual-fill.trimfill { background:#d7352b; }
+  .exptrim .trimhint { color:#9aa4b2; font-size:14px; }
   #btnExpUp { background:#1f7a45; }   /* publicar: verde, el paso definitivo */
   .expbtns button { height:29px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; }
   #tblNote { color:#9aa4b2; margin:10px 0 6px; line-height:1.4; }
@@ -225,7 +233,7 @@
   /* botones que se quedan pulsados (vista y mapa de cobertura): hundidos, con borde azul por dentro */
   .seg button.on, #btnCommunity.on { background:#2f7df6; color:#fff; font-weight:400; box-shadow:inset 0 2px 4px #0008; }
   .seg button:not(.on) { background:#34465c; }
-  .actrow button.vw.on, #btnExport.on { background:#2f7df6; color:#fff; font-weight:400; box-shadow:inset 0 2px 4px #0008; }
+  .actrow button.vw.on, #btnExport.on, #btnExpTrim.on { background:#2f7df6; color:#fff; font-weight:400; box-shadow:inset 0 2px 4px #0008; }
   /* deslizador de celda con el mismo aspecto que el de saltos (un solo botón) */
   .filt.cellf { margin:0; gap:6px; }
   .filt.cellf .dual { flex:0 0 110px; width:110px; min-width:0; }
@@ -292,7 +300,13 @@
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
-    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to my device</span></button><button id="btnExpUp">🌍 <span data-i18n="expUp">Publish on the map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to my device</span></button><button id="btnExpTrim" class="sec" aria-pressed="false" data-i18n-title="trimTitle">❌ <span data-i18n="trimBtn">Remove areas</span></button><button id="btnExpUp">🌍 <span data-i18n="expUp">Publish on the map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <!-- ❌ Eliminar zonas: deslizador doble; el de la izquierda quita alrededor del comienzo y el de la derecha alrededor del final -->
+    <div id="expTrim" class="exptrim" hidden>
+      <div class="trimlbl"><span><span data-i18n="trimStart">Start</span>: <b id="trimA">0 m</b></span><span><span data-i18n="trimEnd">End</span>: <b id="trimZ">0 m</b></span></div>
+      <span class="filt trimf"><span class="dual"><span class="dual-track"></span><span class="dual-fill trimfill" id="trimFillA"></span><span class="dual-fill trimfill" id="trimFillZ"></span><input type="range" id="rngTrimA" min="0" max="80" step="1" value="0" data-i18n-aria="trimStart"><input type="range" id="rngTrimZ" min="0" max="80" step="1" value="80" data-i18n-aria="trimEnd"></span></span>
+      <div class="trimhint" data-i18n="trimHint">Moves the start and the end of the route away: the cells inside the red circles are not saved or published.</div>
+    </div>
     <div id="expInfo" hidden></div>
     <div id="expUpMsg" hidden></div>
   </div>
@@ -417,7 +431,7 @@
         <li>Haz el recorrido que quieras mapear con el móvil conectado al nodo. Puedes llevar la pantalla apagada si la app no tiene restricciones de batería.</li>
         <li>Al terminar, exporta el registro: Ajustes › Panel de depuración › botón ⬇️ (Exportar registros), y guárdalo en una carpeta del móvil (por ejemplo, Download).</li>
         <li>En MeshCover, abre el <code>.txt</code> del registro con <b>📂 Añadir registros</b>. Si grabaste el track del recorrido con otra app, abre a la vez o después el <code>.gpx</code> (MeshCover une los dos archivos).</li>
-        <li>Pulsa <b>💾 Guardar / 🌍 Publicar</b>.</li>
+        <li>Pulsa <b>💾 Guardar / 🌍 Publicar</b>. Si quieres quitar tu zona privada, pulsa <b>❌ Eliminar zonas</b> y mueve el deslizador doble: el de la izquierda quita alrededor del comienzo y el de la derecha alrededor del final.</li>
         <li>Pulsa <b>🌍 Publicar en el mapa</b>.</li>
       </ol>
       <hr class="hsep">
@@ -521,7 +535,7 @@
         <li>Do the route you want to map with the phone connected to the node. You can keep the screen off if the app has no battery restrictions.</li>
         <li>When you finish, export the log: Settings › Debug panel › ⬇️ button (Export logs), and save it to a phone folder (for example, Download).</li>
         <li>In MeshCover, open the log <code>.txt</code> with <b>📂 Add Logs</b>. If you recorded the route track with another app, open the <code>.gpx</code> at the same time or afterwards (MeshCover joins both files).</li>
-        <li>Press <b>💾 Save / 🌍 Publish</b>.</li>
+        <li>Press <b>💾 Save / 🌍 Publish</b>. To hide your private area, press <b>❌ Remove areas</b> and move the double slider: the left one removes around the start and the right one around the end.</li>
         <li>Press <b>🌍 Publish on the map</b>.</li>
       </ol>
       <hr class="hsep">
@@ -654,7 +668,7 @@ const I18N = {
     upErr: m => "Could not upload (" + m + ").", upRate: "too many uploads from your connection, try again in an hour", upDup: "this file is already on the coverage map",
     commEmpty: "The coverage map is still empty.", commErr: m => "Could not load the coverage map (" + m + ").", commName: "Coverage map",
     exportBtn: "💾 Save / 🌍 Publish", exportTitle: "Save the coverage of what is open as an anonymous file to share",
-    expGo: "Save to my device",
+    expGo: "Save to my device", trimBtn: "Remove areas", trimTitle: "Remove the cells around the start and the end of the route", trimStart: "Start", trimEnd: "End", trimHint: "Removes the cells around the start and the end of each section of the route (and long stops): the cells inside the red circles are not saved or published.",
     expNoData: "Add a log of your own first (📂 Add Logs): the coverage map you are viewing is not exported.", expEmpty: "There are no cells to export.",
     errJson: "it is not a coverage file from this page", impCov: n => "Imported coverage · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " cells imported",
     heardNote: n => "📶 Packets heard directly from " + n + ": its own and the ones it relayed from other nodes. The Node column is the original sender.",
@@ -726,7 +740,7 @@ const I18N = {
     upErr: m => "No se pudo subir (" + m + ").", upRate: "demasiadas subidas desde tu conexión, prueba dentro de una hora", upDup: "este archivo ya está en el mapa de cobertura",
     commEmpty: "El mapa de cobertura aún está vacío.", commErr: m => "No se pudo cargar el mapa de cobertura (" + m + ").", commName: "Mapa de cobertura",
     exportBtn: "💾 Guardar / 🌍 Publicar", exportTitle: "Guardar la cobertura de lo abierto en un archivo anónimo para compartir",
-    expGo: "Guardar en mi equipo",
+    expGo: "Guardar en mi equipo", trimBtn: "Eliminar zonas", trimTitle: "Quitar las celdas alrededor del comienzo y del final del recorrido", trimStart: "Comienzo", trimEnd: "Final", trimHint: "Quita las celdas alrededor del comienzo y del final de cada tramo del recorrido (y de las paradas largas): lo que queda dentro de los círculos rojos no se guarda ni se publica.",
     expNoData: "Añade antes un registro tuyo (📂 Añadir registros): el mapa de cobertura que ves no se exporta.", expEmpty: "No hay celdas que exportar.",
     errJson: "no es un archivo de cobertura de esta página", impCov: n => "Cobertura importada · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " celdas importadas",
     heardNote: n => "📶 Paquetes oídos directamente de " + n + ": los suyos y los que repitió de otros nodos. La columna Nodo es el emisor original.",
@@ -2171,14 +2185,14 @@ function privacyPoints() {
   for (const tr of fileTracks) for (const sg of tr.segs) {
     if (!sg.length) continue;
     const a = sg[0], z = sg[sg.length - 1];
-    pts.push({ lat: a.lat, lon: a.lon });
-    if (RT.haversineM(a.lat, a.lon, z.lat, z.lon) > 1) pts.push({ lat: z.lat, lon: z.lon });
-    pts.push(...stopPoints(sg));
+    pts.push({ lat: a.lat, lon: a.lon, k: "a" });
+    if (RT.haversineM(a.lat, a.lon, z.lat, z.lon) > 1) pts.push({ lat: z.lat, lon: z.lon, k: "z" });
+    pts.push(...stopPoints(sg).map(q => ({ ...q, k: "s" })));
   }
   if (!pts.length) {
     const rx = (fileRows || []).filter(r => r.ms && !r.community && r.rxLat != null && !isNaN(r.rxLat)).sort((a, b) => a.ms - b.ms);
-    if (rx.length) pts.push({ lat: rx[0].rxLat, lon: rx[0].rxLon }, { lat: rx[rx.length - 1].rxLat, lon: rx[rx.length - 1].rxLon });
-    pts.push(...stopPoints(rx.map(r => ({ lat: r.rxLat, lon: r.rxLon, ms: r.ms }))));
+    if (rx.length) pts.push({ lat: rx[0].rxLat, lon: rx[0].rxLon, k: "a" }, { lat: rx[rx.length - 1].rxLat, lon: rx[rx.length - 1].rxLon, k: "z" });
+    pts.push(...stopPoints(rx.map(r => ({ lat: r.rxLat, lon: r.rxLon, ms: r.ms }))).map(q => ({ ...q, k: "s" })));
   }
   return pts;
 }
@@ -2186,7 +2200,7 @@ function coverageCells(size, radius) {
   const rows = (fileRows || []).filter(r => !r.community && r.rxLat != null && !isNaN(r.rxLat));
   const tracks = mapTracks(), visited = fileVisited.filter(v => !v.community);
   const lats = rows.map(r => r.rxLat).concat(...tracks.map(t => t.pts.map(p => p.lat)), visited.map(v => v.lat));
-  if (!lats.length) return { cells: [], removed: 0 };
+  if (!lats.length) return { cells: [], removed: 0, priv: [] };
   const latRef = Math.round(lats.reduce((a, b) => a + b, 0) / lats.length);
   const mLat = 111320, mLon = 111320 * Math.cos(latRef * Math.PI / 180);
   const key = (lat, lon) => Math.floor(lat * mLat / size) + ":" + Math.floor(lon * mLon / size);
@@ -2250,7 +2264,10 @@ const privJitter = new Map();
 function rnd01() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
 function privacyCircles(r) {
   if (!(r > 0)) return [];
-  return privacyPoints().map(q => {
+  // comienzo y final con su propio radio; las paradas largas, con el mayor de los dos
+  const c = privCut();
+  return privacyPoints().map(q => ({ ...q, r: q.k === "a" ? c.a : q.k === "z" ? c.z : Math.max(c.a, c.z) })).filter(q => q.r > 0).map(q => {
+    const r = q.r;
     const k = q.lat.toFixed(6) + "," + q.lon.toFixed(6);
     if (!privJitter.has(k)) privJitter.set(k, { a: rnd01() * 2 * Math.PI, d: Math.sqrt(rnd01()), x: rnd01() });
     const j = privJitter.get(k), d = j.d * r / 2;
@@ -2258,8 +2275,39 @@ function privacyCircles(r) {
     return { lat, lon, r: r + d + j.x * r * 0.2 };
   });
 }
-// sin recorte alrededor del inicio y del final: quien quiera ocultar una zona empieza y acaba de grabar fuera de ella
-function privRadius() { return 0; }
+// ❌ Eliminar zonas (opcional): metros que se quitan alrededor del comienzo y del final, de 50 en 50 hasta 2 km.
+// Deslizador doble de 0 a 80 pasos: el de la izquierda (0–40) es el comienzo; el de la derecha (40–80), contado desde la derecha, el final
+const TRIM_STEP = 50, TRIM_HALF = 40;
+function trimOn() { return $("btnExpTrim").classList.contains("on"); }
+function privCut() {
+  if (!trimOn()) return { a: 0, z: 0 };
+  return { a: Number($("rngTrimA").value) * TRIM_STEP, z: (2 * TRIM_HALF - Number($("rngTrimZ").value)) * TRIM_STEP };
+}
+function privRadius() { const c = privCut(); return Math.max(c.a, c.z); }
+function drawTrim() {
+  const a = $("rngTrimA"), z = $("rngTrimZ"), N = 2 * TRIM_HALF;
+  $("trimA").textContent = fmtM(Number(a.value) * TRIM_STEP);
+  $("trimZ").textContent = fmtM((N - Number(z.value)) * TRIM_STEP);
+  $("trimFillA").style.left = "12px"; $("trimFillA").style.width = "calc((100% - 24px) * " + a.value / N + ")";
+  $("trimFillZ").style.right = "12px"; $("trimFillZ").style.left = "auto"; $("trimFillZ").style.width = "calc((100% - 24px) * " + (N - z.value) / N + ")";
+}
+function onTrim(e) {
+  const a = $("rngTrimA"), z = $("rngTrimZ");
+  if (Number(a.value) > TRIM_HALF) a.value = TRIM_HALF;
+  if (Number(z.value) < TRIM_HALF) z.value = TRIM_HALF;
+  drawTrim(); updateExport(); mapDirty = true; if (map) drawMap(false);
+}
+$("rngTrimA").addEventListener("input", onTrim);
+$("rngTrimZ").addEventListener("input", onTrim);
+$("btnExpTrim").addEventListener("click", () => {
+  const on = !trimOn();
+  $("btnExpTrim").classList.toggle("on", on); $("btnExpTrim").setAttribute("aria-pressed", String(on));
+  $("expTrim").hidden = !on; drawTrim();
+  updateExport(); mapDirty = true; if (map) drawMap(false);
+  // al activarlo se acerca el mapa a los puntos de comienzo y final
+  const pts = privacyPoints();
+  if (on && map && pts.length) map.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(0.5), { maxZoom: 15, duration: 0.6 });
+});
 function fmtM(m) { return m >= 1000 ? (m / 1000).toFixed(m % 1000 ? 2 : 0).replace(/\.?0+$/, "") + " km" : m + " m"; }
 function updateExport() {
   const r = privRadius(), res = coverageCells(EXPORT_CELL, r);
