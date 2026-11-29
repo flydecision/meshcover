@@ -153,7 +153,11 @@
   /* anchos fijos para que el deslizador no cambie de tamaño mientras se arrastra */
   .filt.nodesel { display:inline-flex; margin:0; gap:6px; flex:0 1 auto; min-width:0; }
   /* selector de nodo con buscador: campo de texto + lista desplegable filtrada */
-  .combo { position:relative; flex:1 1 auto; min-width:0; max-width:200px; width:200px; display:inline-flex; }
+  /* el ancho del selector de nodos y del de fechas se ajusta a su texto (fitFilters), mínimo 160 px */
+  .combo { position:relative; flex:none; min-width:160px; width:160px; display:inline-flex; }
+  #selAge { min-width:160px; }
+  /* todos los botones del mapa: 160 px como mínimo; si el texto es más largo, se ensanchan */
+  .viewrow button, .actrow button, .expbtns button:not(#btnExpClose) { min-width:160px; justify-content:center; }
   .combo input { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
                  background:#34465c; border:1px solid #34465c; border-radius:8px; text-overflow:ellipsis; }
   /* embudo de «filtro» delante de los dos desplegables del mapa */
@@ -177,12 +181,6 @@
   /* maximizado: separación entre Recepción/Transmisión y los desplegables */
   #mapBox.max .btns.viewrow { margin:0 0 8px; }
   #mapBox.exporting .nodesel { display:none; }
-  /* móvil: las dos vistas y los dos desplegables caben en una fila cada uno */
-  @media (max-width:480px) {
-    .mapopts .filt.nodesel, .mapopts #ageWrap { flex:1 1 0; min-width:0; }
-    .mapopts .combo { width:100%; max-width:none; }
-    .mapopts #selAge { width:100%; min-width:0; }
-  }
   .combo input:focus { outline:none; border-color:#2f7df6; }
   .combo .caret { position:absolute; right:9px; top:50%; transform:translateY(-50%); color:#e6e9ee; pointer-events:none; display:flex; }
   .combo-list { position:absolute; left:0; top:calc(100% + 4px); z-index:3000; max-height:min(60vh, 420px);
@@ -890,7 +888,16 @@ function refreshFromSelect() {
 const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 let comboAct = -1;
 function selLabel() { const o = $("selFrom").selectedOptions[0]; return o ? o.textContent : t("allNodes"); }
-function syncCombo() { if (document.activeElement !== $("nodeSearch")) $("nodeSearch").value = selLabel(); }
+function syncCombo() { if (document.activeElement !== $("nodeSearch")) $("nodeSearch").value = selLabel(); fitFilters(); }
+// Ancho justo para el texto de los dos desplegables (embudo + texto + flechita), mínimo 160 px
+let fitCanvas = null;
+function fitFilters() {
+  const ctx = (fitCanvas = fitCanvas || document.createElement("canvas")).getContext("2d");
+  const w = el => { const cs = getComputedStyle(el); ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; return ctx.measureText(el.tagName === "SELECT" ? (el.selectedOptions[0] || {}).textContent || "" : el.value).width; };
+  const inp = $("nodeSearch"), sel = $("selAge");
+  inp.parentElement.style.width = Math.max(160, Math.ceil(w(inp)) + 30 + 26 + 4) + "px";
+  sel.style.width = Math.max(160, Math.ceil(w(sel)) + 30 + 26 + 4) + "px";
+}
 function comboItems() { return [...$("nodeList").querySelectorAll(".ci")]; }
 function drawCombo(q) {
   const f = fold(q.trim()), sel = $("selFrom"), parts = [];
@@ -917,7 +924,7 @@ function openCombo() { const i = $("nodeSearch"), l = $("nodeList"); i.value = "
   l.hidden = false; i.setAttribute("aria-expanded", "true");
   l.style.left = Math.min(0, vw - 16 - x - l.offsetWidth) + "px";
   const s = l.querySelector(".ci.sel"); if (s) showInList(s); }
-function closeCombo() { $("nodeList").hidden = true; $("nodeSearch").setAttribute("aria-expanded", "false"); $("nodeSearch").value = selLabel(); }
+function closeCombo() { $("nodeList").hidden = true; $("nodeSearch").setAttribute("aria-expanded", "false"); $("nodeSearch").value = selLabel(); fitFilters(); }
 function pickCombo(v) {
   const sel = $("selFrom"); closeCombo(); $("nodeSearch").blur();
   if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event("change")); }
@@ -1149,6 +1156,7 @@ function showView() {
   $("tblBox").hidden = !own;
   $("selAge").classList.toggle("chosen", $("selAge").value !== "0");
   $("nodeSearch").classList.toggle("chosen", selFrom !== "");
+  fitFilters();
   $("cmpWrap").hidden = mapView !== "cmp" || $("vCmp").hidden;
 }
 function setView(v) { mapView = v; showView(); saveMapPrefs(); mapDirty = true; dirtyRender = true; }
