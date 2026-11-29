@@ -155,34 +155,30 @@
   /* selector de nodo con buscador: campo de texto + lista desplegable filtrada */
   /* el ancho del selector de nodos y del de fechas se ajusta a su texto (fitFilters), mínimo 160 px */
   .combo { position:relative; flex:none; min-width:160px; width:160px; display:inline-flex; }
-  #selAge { min-width:160px; }
   /* todos los botones del mapa: 160 px como mínimo; si el texto es más largo, se ensanchan */
   .viewrow button, .actrow button, .expbtns button:not(#btnExpClose) { min-width:160px; justify-content:center; }
-  .combo input { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
+  .combo input, .combo #ageBtn { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
                  background:#34465c; border:1px solid #34465c; border-radius:8px; text-overflow:ellipsis; }
   /* embudo de «filtro» delante de los dos desplegables del mapa */
-  .combo .ficon { position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#c9d1db; display:flex; }
+  .combo .ficon { z-index:1; position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#c9d1db; display:flex; }
   /* desplegables con el fondo de los botones; en negrita si no es «todos…» */
-  .filt.agef select { background:#34465c; border-color:#34465c; color:#e6e9ee; }
-  .combo input.chosen, .filt.agef select.chosen { font-weight:700; }
-  .filt.agef select option { font-weight:400; }
+  .combo input.chosen, .combo #ageBtn.chosen { font-weight:700; }
+  /* fechas: un botón con la misma lista oscura que el selector de nodos (no la lista del sistema) */
+  .combo #ageBtn { text-align:left; white-space:nowrap; overflow:hidden; cursor:pointer; line-height:normal; }
+  .combo #ageBtn:focus-visible { outline:none; border-color:#2f7df6; }
   .btns.viewrow { margin:10px 0 0; }
   .em { font-size:16px; }   /* emojis siempre a 16 px, aunque el texto del botón sea más pequeño */
   .btns.actrow { margin:8px 0 10px; }
   #mapBox.max .btns.actrow { display:none; }
-  /* idioma y fechas: la misma flechita que el selector de nodos (dibujada, no la del navegador, para que sean idénticas) */
-  #selLang, #selAge { -webkit-appearance:none; appearance:none; cursor:pointer; padding-right:26px;
+  /* idioma: la misma flechita que el selector de nodos (dibujada, no la del navegador, para que sean idénticas) */
+  #selLang { -webkit-appearance:none; appearance:none; cursor:pointer; padding-right:26px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6' fill='none' stroke='%23e6e9ee' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right 9px center; background-size:10px 6px; }
-  #selAge { padding-left:30px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='16' height='16' fill='none' stroke='%23c9d1db' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M1.5 2h9L7 6.3V10L5 11V6.3z'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6' fill='none' stroke='%23e6e9ee' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
-    background-position:left 8px center, right 9px center; background-size:16px 16px, 10px 6px; }
   /* maximizado: separación entre Recepción/Transmisión y los desplegables */
   #mapBox.max .btns.viewrow { margin:0 0 8px; }
   #mapBox.exporting .nodesel { display:none; }
   .combo input:focus { outline:none; border-color:#2f7df6; }
-  .combo .caret { position:absolute; right:9px; top:50%; transform:translateY(-50%); color:#e6e9ee; pointer-events:none; display:flex; }
+  .combo .caret { z-index:1; position:absolute; right:9px; top:50%; transform:translateY(-50%); color:#e6e9ee; pointer-events:none; display:flex; }
   .combo-list { position:absolute; left:0; top:calc(100% + 4px); z-index:3000; max-height:min(60vh, 420px);
                 overflow-y:auto; background:#1a2029; border:1px solid #2a3340; border-radius:8px; box-shadow:0 6px 22px #000a; padding:4px 0;
                 overscroll-behavior:contain; color:#e6e9ee; }
@@ -292,7 +288,7 @@
   <div class="mapopts">
     <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
-    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><select id="selAge" data-i18n-aria="ageTitle"><option value="0" data-i18n="ageAll">Dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
+    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><button id="ageBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ageList" data-i18n-aria="ageTitle"></button><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="ageList" class="combo-list" role="listbox" hidden></div></span><select id="selAge" hidden><option value="0" data-i18n="ageAll">Dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
@@ -893,11 +889,35 @@ function syncCombo() { if (document.activeElement !== $("nodeSearch")) $("nodeSe
 let fitCanvas = null;
 function fitFilters() {
   const ctx = (fitCanvas = fitCanvas || document.createElement("canvas")).getContext("2d");
-  const w = el => { const cs = getComputedStyle(el); ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; return ctx.measureText(el.tagName === "SELECT" ? (el.selectedOptions[0] || {}).textContent || "" : el.value).width; };
-  const inp = $("nodeSearch"), sel = $("selAge");
-  inp.parentElement.style.width = Math.max(160, Math.ceil(w(inp)) + 30 + 26 + 4) + "px";
-  sel.style.width = Math.max(160, Math.ceil(w(sel)) + 30 + 26 + 4) + "px";
+  syncAge();
+  const w = el => { const cs = getComputedStyle(el); ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; return ctx.measureText(el.value != null && el.tagName === "INPUT" ? el.value : el.textContent).width; };
+  for (const el of [$("nodeSearch"), $("ageBtn")]) el.parentElement.style.width = Math.max(160, Math.ceil(w(el)) + 30 + 26 + 4) + "px";
 }
+/* ---------- desplegable de fechas: botón + lista como la de nodos; el <select id="selAge"> oculto guarda el valor ---------- */
+function syncAge() {
+  const sel = $("selAge"), b = $("ageBtn");
+  b.textContent = (sel.selectedOptions[0] || sel.options[0]).textContent;
+  b.classList.toggle("chosen", sel.value !== "0");
+}
+function openAge() {
+  const sel = $("selAge"), l = $("ageList"), b = $("ageBtn");
+  l.innerHTML = [...sel.options].map(o => '<div class="ci top' + (o.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</div>").join("");
+  const vw = document.documentElement.clientWidth, x = b.getBoundingClientRect().left;
+  l.style.width = "max-content"; l.style.minWidth = b.offsetWidth + "px"; l.style.maxWidth = (vw - 32) + "px"; l.style.left = "0px";
+  l.hidden = false; b.setAttribute("aria-expanded", "true");
+  l.style.left = Math.min(0, vw - 16 - x - l.offsetWidth) + "px";
+}
+function closeAge() { $("ageList").hidden = true; $("ageBtn").setAttribute("aria-expanded", "false"); }
+$("ageBtn").addEventListener("click", () => { if ($("ageList").hidden) openAge(); else closeAge(); });
+$("ageBtn").addEventListener("keydown", e => { if (e.key === "Escape") closeAge(); });
+$("ageList").addEventListener("click", e => {
+  const it = e.target.closest(".ci"); if (!it) return;
+  const sel = $("selAge"); closeAge();
+  if (sel.value !== it.dataset.v) { sel.value = it.dataset.v; sel.dispatchEvent(new Event("change")); }
+  fitFilters();
+});
+// tocar fuera de la lista la cierra
+document.addEventListener("mousedown", e => { if (!$("ageList").hidden && !e.target.closest("#ageWrap .combo")) closeAge(); });
 function comboItems() { return [...$("nodeList").querySelectorAll(".ci")]; }
 function drawCombo(q) {
   const f = fold(q.trim()), sel = $("selFrom"), parts = [];
@@ -1154,7 +1174,6 @@ function showView() {
   $("btnExport").hidden = !own;
   $("btnClear").hidden = !own;
   $("tblBox").hidden = !own;
-  $("selAge").classList.toggle("chosen", $("selAge").value !== "0");
   $("nodeSearch").classList.toggle("chosen", selFrom !== "");
   fitFilters();
   $("cmpWrap").hidden = mapView !== "cmp" || $("vCmp").hidden;
