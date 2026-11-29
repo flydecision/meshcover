@@ -1,0 +1,48 @@
+# Publica la web en Hostinger cada vez que algo entra en main (p. ej. al fusionar un PR).
+# Sube solo la carpeta src/ por SFTP, con los mismos datos que .vscode/sftp.json.
+# Nunca borra nada en el servidor: data/ (las subidas de la gente) no se toca.
+# Datos de conexión: Settings > Secrets and variables > Actions
+#   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD, SFTP_DIR (= remotePath de sftp.json)
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", ".github/workflows/publicar.yml"]
+  workflow_dispatch: {}   # botón «Run workflow» para publicar a mano
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Subir src/ a Hostinger
+        env:
+          HOST: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          USER: ${{ secrets.SFTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          DIR: ${{ secrets.SFTP_DIR }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$LFTP_PASSWORD" ] || [ -z "$DIR" ]; then
+            echo "::error::Faltan secretos SFTP_HOST, SFTP_USER, SFTP_PASSWORD o SFTP_DIR"; exit 1
+          fi
+          lftp -c "
+            set sftp:auto-confirm yes
+            set net:max-retries 2
+            set net:timeout 20
+            open --env-password -u \"$USER\" -p \"${PORT:-22}\" \"sftp://$HOST\"
+            mirror --reverse --verbose --exclude-glob data/ src/ \"$DIR\"
+          "
