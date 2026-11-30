@@ -316,7 +316,7 @@
     <span id="lgNone" hidden><i style="background:rgba(26,29,34,.6);border-radius:1px;border:1px solid #555"></i><span data-i18n="noRx">No reception</span></span>
     <span id="lgLow"><i class="lglow"></i><span data-i18n="lgLowRel">Low reliability</span></span>
     <span id="lgTrack"><i style="background:#2f7df6;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:0"></i><span data-i18n="track">Track</span></span>
-    <span id="lgGpx" hidden><i style="background:#e5484d;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:0"></i><span data-i18n="trackGpx">Track (GPX)</span></span>
+    <span id="lgGpx" hidden><i style="background:#000;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:1px solid #8a96a6"></i><span data-i18n="trackGpx">Track (GPX)</span></span>
     <span id="lgRelay" hidden></span>
     <span id="lgTx" hidden><span class="txm ok lgm">✓</span><span class="txm ko lgm" style="margin-left:2px">✗</span> <span data-i18n="lgTx">Message sent: network heard it / nobody</span></span>
     <span id="lgNode">📡 <span data-i18n="nodeIcon">Node</span></span>
@@ -1147,7 +1147,7 @@ const LEAFLET_SRC = [
 ];
 let keepUrlView = false;
 let map = null, mapLayer = null, mapOn = false, mapDirty = true, mapFitted = false;
-const GPX_COLOR = "#2f7df6";   // el recorrido del GPX del móvil, del mismo azul que el del nodo
+const GPX_COLOR = "#000000";   // el recorrido del GPX del móvil, en negro (el del nodo sigue azul)
 let fileRows = null, fileNames = [], fileTracks = [];
 let fileTxCells = [];   // transmisión por celda de archivos de cobertura (.json propio: {ok, n}; mapa de cobertura: franja b)
 let fileTx = [];        // mensajes enviados con su resultado (transmisión: ¿te oyó la red?)
