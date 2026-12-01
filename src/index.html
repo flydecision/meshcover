@@ -189,7 +189,9 @@
   .combo-list .ci.sel { color:#7fb2ff; font-weight:600; }
   .exppanel { background:#26344a; border:1px solid #3a4c64; border-radius:10px; padding:10px 12px; margin:0 0 8px; line-height:1.4; color:#c9d1db; }
   #expInfo { color:#9aa4b2; margin-top:8px; }
-  #btnExpClose { margin-left:auto; width:29px; padding:0; justify-content:center; }
+  #btnExpClose { position:absolute; top:8px; right:8px; width:29px; padding:0; justify-content:center; }
+  #expPanel { position:relative; }
+  #expPanel .expbtns { padding-right:37px; }
   .exppanel a, #helpBody a { color:#7fb8ff; }
   .expbtns { display:flex; flex-wrap:wrap; gap:8px; }
   #expUpMsg { margin-top:8px; color:#7fd49a; }
@@ -300,12 +302,12 @@
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
-    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to my device</span></button><button id="btnExpTrim" class="sec" aria-pressed="false" data-i18n-title="trimTitle">❌ <span data-i18n="trimBtn">Remove areas</span></button><button id="btnExpUp">🌍 <span data-i18n="expUp">Publish on the map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to device</span></button><button id="btnExpTrim" class="sec" aria-pressed="false" data-i18n-title="trimTitle">❌ <span data-i18n="trimBtn">Remove areas</span></button><button id="btnExpUp">🌍 <span data-i18n="expUp">Publish to map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
     <!-- ❌ Eliminar zonas: deslizador doble; el de la izquierda quita alrededor del comienzo y el de la derecha alrededor del final -->
     <div id="expTrim" class="exptrim" hidden>
       <div class="trimlbl"><span><span data-i18n="trimStart">Start</span>: <b id="trimA">0 m</b></span><span><span data-i18n="trimEnd">End</span>: <b id="trimZ">0 m</b></span></div>
       <span class="filt trimf"><span class="dual"><span class="dual-track"></span><span class="dual-fill trimfill" id="trimFillA"></span><span class="dual-fill trimfill" id="trimFillZ"></span><input type="range" id="rngTrimA" min="0" max="80" step="1" value="0" data-i18n-aria="trimStart"><input type="range" id="rngTrimZ" min="0" max="80" step="1" value="80" data-i18n-aria="trimEnd"></span></span>
-      <div class="trimhint" data-i18n="trimHint">Moves the start and the end of the route away: the cells inside the red circles are not saved or published.</div>
+      <div class="trimhint" data-i18n="trimHint">For your privacy, remove cells at the start, the end or long stops.</div>
     </div>
     <div id="expInfo" hidden></div>
     <div id="expUpMsg" hidden></div>
@@ -432,7 +434,7 @@
         <li>Al terminar, exporta el registro: Ajustes › Panel de depuración › botón ⬇️ (Exportar registros), y guárdalo en una carpeta del móvil (por ejemplo, Download).</li>
         <li>En MeshCover, abre el <code>.txt</code> del registro con <b>📂 Añadir registros</b>. Si grabaste el track del recorrido con otra app, abre a la vez o después el <code>.gpx</code> (MeshCover une los dos archivos).</li>
         <li>Pulsa <b>💾 Guardar / 🌍 Publicar</b>. Si quieres quitar tu zona privada, pulsa <b>❌ Eliminar zonas</b> y mueve el deslizador doble: el de la izquierda quita alrededor del comienzo y el de la derecha alrededor del final.</li>
-        <li>Pulsa <b>🌍 Publicar en el mapa</b>.</li>
+        <li>Pulsa <b>🌍 Publicar en mapa</b>.</li>
       </ol>
       <hr class="hsep">
       <h3>⬆️ Cobertura de transmisión</h3>
@@ -451,7 +453,7 @@
 
     <div class="page" data-p="5" data-lang="es" hidden>
       <h3>🔒 Privacidad</h3>
-      <div>Tus registros <b>no salen de tu dispositivo</b>. Solo se envía algo si pulsas <b>💾 Guardar / 🌍 Publicar</b> y luego <b>🌍 Publicar en el mapa</b>.</div>
+      <div>Tus registros <b>no salen de tu dispositivo</b>. Solo se envía algo si pulsas <b>💾 Guardar / 🌍 Publicar</b> y luego <b>🌍 Publicar en mapa</b>.</div>
       <h3>📦 Qué se sube</h3>
       <ul>
         <li>Celdas de 250 m con los paquetes recibidos y, por nodo oído, su id (sin nombre), SNR, RSSI y SF. Los nodos con «OK to MQTT» desactivado van sin id.</li>
@@ -462,7 +464,7 @@
         <li>Ni el recorrido, ni horas, ni tu nombre o tu nodo.</li>
         <li>El mapa público solo muestra franjas aproximadas, nunca números exactos.</li>
       </ul>
-      <div><b>💾 Guardar en mi equipo</b> guarda exactamente lo que se subiría, para revisarlo antes. Para retirar algo, abre una incidencia en <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
+      <div><b>💾 Guardar en equipo</b> guarda exactamente lo que se subiría, para revisarlo antes. Para retirar algo, abre una incidencia en <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
       <div style="margin-top:6px">Si no quieres que se vea alguna zona, como tu casa, <b>empieza y termina de grabar fuera de ella</b>: borra el registro anterior en la app (Ajustes › Panel de depuración › 🗑️) al salir de esa zona y exporta el registro antes de volver a entrar.</div>
     </div>
 
@@ -536,7 +538,7 @@
         <li>When you finish, export the log: Settings › Debug panel › ⬇️ button (Export logs), and save it to a phone folder (for example, Download).</li>
         <li>In MeshCover, open the log <code>.txt</code> with <b>📂 Add Logs</b>. If you recorded the route track with another app, open the <code>.gpx</code> at the same time or afterwards (MeshCover joins both files).</li>
         <li>Press <b>💾 Save / 🌍 Publish</b>. To hide your private area, press <b>❌ Remove areas</b> and move the double slider: the left one removes around the start and the right one around the end.</li>
-        <li>Press <b>🌍 Publish on the map</b>.</li>
+        <li>Press <b>🌍 Publish to map</b>.</li>
       </ol>
       <hr class="hsep">
       <h3>⬆️ Transmission coverage</h3>
@@ -555,7 +557,7 @@
 
     <div class="page" data-p="5" data-lang="en" hidden>
       <h3>🔒 Privacy</h3>
-      <div>Your logs <b>never leave your device</b>. Something is sent only if you press <b>💾 Save / 🌍 Publish</b> and then <b>🌍 Publish on the map</b>.</div>
+      <div>Your logs <b>never leave your device</b>. Something is sent only if you press <b>💾 Save / 🌍 Publish</b> and then <b>🌍 Publish to map</b>.</div>
       <h3>📦 What is uploaded</h3>
       <ul>
         <li>250 m cells with the packets received and, per node heard, its id (no name), SNR, RSSI and SF. Nodes with «OK to MQTT» off go without id.</li>
@@ -566,7 +568,7 @@
         <li>Not the route, times, your name or your node.</li>
         <li>The public map only shows approximate ranges, never exact numbers.</li>
       </ul>
-      <div><b>💾 Save to my device</b> saves exactly what would be uploaded, so you can check it first. To have something removed, open an issue on <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
+      <div><b>💾 Save to device</b> saves exactly what would be uploaded, so you can check it first. To have something removed, open an issue on <a href="https://github.com/flydecision/meshcover/issues" target="_blank" rel="noopener">GitHub</a>.</div>
       <div style="margin-top:6px">If you do not want an area to show, such as your home, <b>start and stop recording outside it</b>: clear the previous log in the app (Settings › Debug panel › 🗑️) once you leave that area, and export the log before going back in.</div>
     </div>
     </div>
@@ -663,12 +665,12 @@ const I18N = {
     nodeSearch: "Search node", noMatch: "No node matches",
     ageTitle: "Age of the coverage map data", ageAll: "Dates", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
     communityBtn: "Coverage map", communityTitle: "Add the shared coverage map uploaded by everyone",
-    expUp: "Publish on the map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Save to my device» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
+    expUp: "Publish to map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Save to device» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
     upOk: n => "✅ Uploaded: " + n + " cells added to the coverage map. Thanks!", upBusy: "Uploading…",
     upErr: m => "Could not upload (" + m + ").", upRate: "too many uploads from your connection, try again in an hour", upDup: "this file is already on the coverage map",
     commEmpty: "The coverage map is still empty.", commErr: m => "Could not load the coverage map (" + m + ").", commName: "Coverage map",
     exportBtn: "💾 Save / 🌍 Publish", exportTitle: "Save the coverage of what is open as an anonymous file to share",
-    expGo: "Save to my device", trimBtn: "Remove areas", trimTitle: "Remove the cells around the start and the end of the route", trimStart: "Start", trimEnd: "End", trimHint: "Removes the cells around the start and the end of each section of the route (and long stops): the cells inside the red circles are not saved or published.",
+    expGo: "Save to device", trimBtn: "Remove areas", trimTitle: "Remove the cells around the start and the end of the route", trimStart: "Start", trimEnd: "End", trimHint: "For your privacy, remove cells at the start, the end or long stops.",
     expNoData: "Add a log of your own first (📂 Add Logs): the coverage map you are viewing is not exported.", expEmpty: "There are no cells to export.",
     errJson: "it is not a coverage file from this page", impCov: n => "Imported coverage · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " cells imported",
     heardNote: n => "📶 Packets heard directly from " + n + ": its own and the ones it relayed from other nodes. The Node column is the original sender.",
@@ -735,12 +737,12 @@ const I18N = {
     nodeSearch: "Buscar nodo", noMatch: "Ningún nodo coincide",
     ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "Fechas", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
     communityBtn: "Mapa de cobertura", communityTitle: "Añadir el mapa de cobertura compartido que ha subido todo el mundo",
-    expUp: "Publicar en el mapa", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Guardar en mi equipo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
+    expUp: "Publicar en mapa", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Guardar en equipo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
     upOk: n => "✅ Subido: " + n + " celdas añadidas al mapa de cobertura. ¡Gracias!", upBusy: "Subiendo…",
     upErr: m => "No se pudo subir (" + m + ").", upRate: "demasiadas subidas desde tu conexión, prueba dentro de una hora", upDup: "este archivo ya está en el mapa de cobertura",
     commEmpty: "El mapa de cobertura aún está vacío.", commErr: m => "No se pudo cargar el mapa de cobertura (" + m + ").", commName: "Mapa de cobertura",
     exportBtn: "💾 Guardar / 🌍 Publicar", exportTitle: "Guardar la cobertura de lo abierto en un archivo anónimo para compartir",
-    expGo: "Guardar en mi equipo", trimBtn: "Eliminar zonas", trimTitle: "Quitar las celdas alrededor del comienzo y del final del recorrido", trimStart: "Comienzo", trimEnd: "Final", trimHint: "Quita las celdas alrededor del comienzo y del final de cada tramo del recorrido (y de las paradas largas): lo que queda dentro de los círculos rojos no se guarda ni se publica.",
+    expGo: "Guardar en equipo", trimBtn: "Eliminar zonas", trimTitle: "Quitar las celdas alrededor del comienzo y del final del recorrido", trimStart: "Comienzo", trimEnd: "Final", trimHint: "Para tu privacidad, elimina celdas del comienzo, del final o de paradas largas.",
     expNoData: "Añade antes un registro tuyo (📂 Añadir registros): el mapa de cobertura que ves no se exporta.", expEmpty: "No hay celdas que exportar.",
     errJson: "no es un archivo de cobertura de esta página", impCov: n => "Cobertura importada · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " celdas importadas",
     heardNote: n => "📶 Paquetes oídos directamente de " + n + ": los suyos y los que repitió de otros nodos. La columna Nodo es el emisor original.",
