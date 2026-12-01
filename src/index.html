@@ -197,7 +197,8 @@
   .expbtns { display:flex; flex-wrap:wrap; gap:8px; }
   #expUpMsg { margin-top:8px; color:#7fd49a; }
   /* ❌ Eliminar zonas */
-  .exptrim { margin-top:10px; }
+  .exptrim { flex:0 0 calc(100% + 37px); margin:2px -37px 4px 0; }
+  .exptrim[hidden] { display:none; }
   .exptrim .trimlbl { display:flex; justify-content:space-between; gap:10px; color:#c9d1db; }
   .exptrim .trimlbl b { color:#e6e9ee; }
   .filt.trimf { display:flex; margin:4px 0 2px; }
@@ -303,13 +304,14 @@
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
-    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to device</span></button><button id="btnExpTrim" class="sec" aria-pressed="false" data-i18n-title="trimTitle">❌ <span data-i18n="trimBtn">Remove areas</span></button><button id="btnExpUp">🌍 <span data-i18n="expUp">Publish to map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <div class="expbtns"><button id="btnExpGo">💾 <span data-i18n="expGo">Save to device</span></button><button id="btnExpTrim" class="sec" aria-pressed="false" data-i18n-title="trimTitle">❌ <span data-i18n="trimBtn">Remove areas</span></button>
     <!-- ❌ Eliminar zonas: deslizador doble; el de la izquierda quita alrededor del comienzo y el de la derecha alrededor del final -->
     <div id="expTrim" class="exptrim" hidden>
       <div class="trimlbl"><span><span data-i18n="trimStart">Start</span>: <b id="trimA">0 m</b></span><span><span data-i18n="trimEnd">End</span>: <b id="trimZ">0 m</b></span></div>
       <span class="filt trimf"><span class="dual"><span class="dual-track"></span><span class="dual-fill trimfill" id="trimFillA"></span><span class="dual-fill trimfill" id="trimFillZ"></span><input type="range" id="rngTrimA" min="0" max="80" step="1" value="0" data-i18n-aria="trimStart"><input type="range" id="rngTrimZ" min="0" max="80" step="1" value="80" data-i18n-aria="trimEnd"></span></span>
       <div class="trimhint" data-i18n="trimHint">For your privacy, remove cells at the start, the end or long stops.</div>
     </div>
+    <button id="btnExpUp">🌍 <span data-i18n="expUp">Publish to map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
     <div id="expInfo" hidden></div>
     <div id="expUpMsg" hidden></div>
   </div>
