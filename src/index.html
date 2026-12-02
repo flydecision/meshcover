@@ -205,6 +205,8 @@
   .filt.trimf .dual { max-width:none; flex:1 1 auto; }
   .filt .dual-fill.trimfill { background:#d7352b; }
   .exptrim .trimhint { color:#9aa4b2; font-size:14px; }
+  #timeTrim { margin-top:6px; }
+  #timeTrim[hidden] { display:none; }
   #btnExpUp { background:#1f7a45; }   /* publicar: verde, el paso definitivo */
   .expbtns button { height:29px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; }
   #tblNote { color:#9aa4b2; margin:10px 0 6px; line-height:1.4; }
@@ -309,7 +311,12 @@
     <div id="expTrim" class="exptrim" hidden>
       <div class="trimlbl"><span><span data-i18n="trimStart">Start</span>: <b id="trimA">0 m</b></span><span><span data-i18n="trimEnd">End</span>: <b id="trimZ">0 m</b></span></div>
       <span class="filt trimf"><span class="dual"><span class="dual-track"></span><span class="dual-fill trimfill" id="trimFillA"></span><span class="dual-fill trimfill" id="trimFillZ"></span><input type="range" id="rngTrimA" min="0" max="80" step="1" value="0" data-i18n-aria="trimStart"><input type="range" id="rngTrimZ" min="0" max="80" step="1" value="80" data-i18n-aria="trimEnd"></span></span>
-      <div class="trimhint" data-i18n="trimHint">For your privacy, remove cells at the start, the end or long stops.</div>
+      <!-- ⏱ recorte por hora: el de la izquierda quita lo más antiguo y el de la derecha lo más nuevo -->
+      <div id="timeTrim" hidden>
+        <div class="trimlbl"><span><span data-i18n="timeFrom">From</span>: <b id="timeA"></b></span><span><span data-i18n="timeTo">To</span>: <b id="timeZ"></b></span></div>
+        <span class="filt trimf"><span class="dual"><span class="dual-track"></span><span class="dual-fill trimfill" id="timeFillA"></span><span class="dual-fill trimfill" id="timeFillZ"></span><input type="range" id="rngTimeA" min="0" max="500" step="1" value="0" data-i18n-aria="timeFrom"><input type="range" id="rngTimeZ" min="0" max="500" step="1" value="500" data-i18n-aria="timeTo"></span></span>
+      </div>
+      <div class="trimhint" data-i18n="trimHint">For your privacy, remove cells at the start, the end, long stops or by time.</div>
     </div>
     <button id="btnExpUp">🌍 <span data-i18n="expUp">Publish to map</span></button><button id="btnExpClose" class="sec" data-i18n-aria="close">✕</button></div>
     <div id="expInfo" hidden></div>
@@ -673,7 +680,7 @@ const I18N = {
     upErr: m => "Could not upload (" + m + ").", upRate: "too many uploads from your connection, try again in an hour", upDup: "this file is already on the coverage map",
     commEmpty: "The coverage map is still empty.", commErr: m => "Could not load the coverage map (" + m + ").", commName: "Coverage map",
     exportBtn: "💾 Save / 🌍 Publish", exportTitle: "Save the coverage of what is open as an anonymous file to share",
-    expGo: "Save to device", trimBtn: "Remove areas", trimTitle: "Remove the cells around the start and the end of the route", trimStart: "Start", trimEnd: "End", trimHint: "For your privacy, remove cells at the start, the end or long stops.",
+    expGo: "Save to device", trimBtn: "Remove areas", trimTitle: "Remove the cells around the start and the end of the route, or by time", trimStart: "Start", trimEnd: "End", trimHint: "For your privacy, remove cells at the start, the end, long stops or by time.", timeFrom: "From", timeTo: "To",
     expNoData: "Add a log of your own first (📂 Add Logs): the coverage map you are viewing is not exported.", expEmpty: "There are no cells to export.",
     errJson: "it is not a coverage file from this page", impCov: n => "Imported coverage · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " cells imported",
     heardNote: n => "📶 Packets heard directly from " + n + ": its own and the ones it relayed from other nodes. The Node column is the original sender.",
@@ -745,7 +752,7 @@ const I18N = {
     upErr: m => "No se pudo subir (" + m + ").", upRate: "demasiadas subidas desde tu conexión, prueba dentro de una hora", upDup: "este archivo ya está en el mapa de cobertura",
     commEmpty: "El mapa de cobertura aún está vacío.", commErr: m => "No se pudo cargar el mapa de cobertura (" + m + ").", commName: "Mapa de cobertura",
     exportBtn: "💾 Guardar / 🌍 Publicar", exportTitle: "Guardar la cobertura de lo abierto en un archivo anónimo para compartir",
-    expGo: "Guardar en equipo", trimBtn: "Eliminar zonas", trimTitle: "Quitar las celdas alrededor del comienzo y del final del recorrido", trimStart: "Comienzo", trimEnd: "Final", trimHint: "Para tu privacidad, elimina celdas del comienzo, del final o de paradas largas.",
+    expGo: "Guardar en equipo", trimBtn: "Eliminar zonas", trimTitle: "Quitar las celdas alrededor del comienzo y del final del recorrido, o por hora", trimStart: "Comienzo", trimEnd: "Final", trimHint: "Para tu privacidad, elimina celdas del comienzo, del final, de paradas largas o por hora.", timeFrom: "Desde", timeTo: "Hasta",
     expNoData: "Añade antes un registro tuyo (📂 Añadir registros): el mapa de cobertura que ves no se exporta.", expEmpty: "No hay celdas que exportar.",
     errJson: "no es un archivo de cobertura de esta página", impCov: n => "Cobertura importada · " + n + (n === 1 ? " packet" : " packets"), impCells: n => n + " celdas importadas",
     heardNote: n => "📶 Paquetes oídos directamente de " + n + ": los suyos y los que repitió de otros nodos. La columna Nodo es el emisor original.",
@@ -826,7 +833,8 @@ function relays(n) { return n != null && !NO_RELAY_ROLES.has(nodeRoles.get(n)); 
 function covRow(r) { return r.community || relays(r.heard); }
 function showHopsCtl() {}
 function rowsView() {
-  const all = fileRows || [];
+  let all = fileRows || [];
+  if (exportPreviewOn() && timeCut()) all = all.filter(r => inTime(r.ms));
   if (selFrom === "h*") return all.filter(r => r.heard != null && covRow(r));
   if (heardMode()) { const h = Number(selFrom.slice(1)); return all.filter(r => r.heard === h && covRow(r)); }
   const f = selFrom ? Number(selFrom) : null;
@@ -1404,7 +1412,11 @@ function mapRows() {
 // Segmentos de recorrido que se usan en el mapa: [{pts:[{lat,lon,ms}], name}]
 function mapTracks() {
   const out = [];
-  for (const t of fileTracks) for (const seg of t.segs) out.push({ pts: seg, name: t.name, gpx: !!t.gpx });
+  const cut = exportPreviewOn() && timeCut();
+  for (const t of fileTracks) for (const seg of t.segs) {
+    const pts = cut ? seg.filter(p => inTime(p.ms)) : seg;
+    if (pts.length) out.push({ pts, name: t.name, gpx: !!t.gpx });
+  }
   return out;
 }
 // Intervalo típico entre paquetes del emisor principal (para el % de recepción)
@@ -2202,8 +2214,8 @@ function privacyPoints() {
   return pts;
 }
 function coverageCells(size, radius) {
-  const rows = (fileRows || []).filter(r => !r.community && r.rxLat != null && !isNaN(r.rxLat));
-  const tracks = mapTracks(), visited = fileVisited.filter(v => !v.community);
+  const rows = (fileRows || []).filter(r => !r.community && r.rxLat != null && !isNaN(r.rxLat) && inTime(r.ms));
+  const tracks = mapTracks().map(t => ({ ...t, pts: t.pts.filter(p => inTime(p.ms)) })).filter(t => t.pts.length), visited = fileVisited.filter(v => !v.community);
   const lats = rows.map(r => r.rxLat).concat(...tracks.map(t => t.pts.map(p => p.lat)), visited.map(v => v.lat));
   if (!lats.length) return { cells: [], removed: 0, priv: [] };
   const latRef = Math.round(lats.reduce((a, b) => a + b, 0) / lats.length);
@@ -2212,7 +2224,7 @@ function coverageCells(size, radius) {
   const cells = new Map();
   const cell = k => { if (!cells.has(k)) cells.set(k, { k, n: 0, by: new Map(), txOk: 0, txN: 0 }); return cells.get(k); };
   // mensajes enviados (transmisión): cuántos y cuántos llegaron a la red, por celda
-  for (const x of fileTx) if (x.lat != null && !isNaN(x.lat)) { const c = cell(key(x.lat, x.lon)); c.txN++; if (x.ok) c.txOk++; }
+  for (const x of fileTx) if (x.lat != null && !isNaN(x.lat) && inTime(x.ms)) { const c = cell(key(x.lat, x.lon)); c.txN++; if (x.ok) c.txOk++; }
   for (const x of fileTxCells) if (x.b == null && !x.community) { const c = cell(key(x.lat, x.lon)); c.txN += x.n; c.txOk += x.ok; }
   for (const r of rows) {
     const c = cell(key(r.rxLat, r.rxLon)), w = r.w || 1;
@@ -2304,11 +2316,52 @@ function onTrim(e) {
 }
 $("rngTrimA").addEventListener("input", onTrim);
 $("rngTrimZ").addEventListener("input", onTrim);
+// ⏱ Recorte por hora (dentro de ❌ Eliminar zonas): del dato más antiguo (izquierda) al más nuevo (derecha)
+const TIME_N = 500;
+let timeSpan = null;   // {lo, hi} de los datos propios con hora
+function calcTimeSpan() {
+  let lo = Infinity, hi = -Infinity;
+  const see = ms => { if (ms) { if (ms < lo) lo = ms; if (ms > hi) hi = ms; } };
+  for (const r of fileRows || []) if (!r.community) see(r.ms);
+  for (const tr of fileTracks) for (const sg of tr.segs) for (const q of sg) see(q.ms);
+  for (const x of fileTx) see(x.ms);
+  const span = hi - lo >= 60000 ? { lo, hi } : null;
+  // datos nuevos: los deslizadores vuelven a abarcar todo
+  if (!span || !timeSpan || span.lo !== timeSpan.lo || span.hi !== timeSpan.hi) { $("rngTimeA").value = 0; $("rngTimeZ").value = TIME_N; }
+  timeSpan = span;
+  $("timeTrim").hidden = !span;
+}
+function timeAt(v) { return timeSpan.lo + (timeSpan.hi - timeSpan.lo) * Number(v) / TIME_N; }
+// null si no se recorta nada por hora
+function timeCut() {
+  if (!trimOn() || !timeSpan) return null;
+  const a = Number($("rngTimeA").value), z = Number($("rngTimeZ").value);
+  if (a <= 0 && z >= TIME_N) return null;
+  return { lo: a <= 0 ? -Infinity : timeAt(a), hi: z >= TIME_N ? Infinity : timeAt(z) };
+}
+// lo que no tiene hora (p. ej. archivos de cobertura importados) se queda
+function inTime(ms) { const c = timeCut(); return !c || !ms || (ms >= c.lo && ms <= c.hi); }
+function fmtWhen(ms) { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return fmtFecha(ms).slice(0, 5) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+function drawTime() {
+  if (!timeSpan) return;
+  const a = $("rngTimeA"), z = $("rngTimeZ");
+  $("timeA").textContent = fmtWhen(timeAt(a.value)); $("timeZ").textContent = fmtWhen(timeAt(z.value));
+  $("timeFillA").style.left = "12px"; $("timeFillA").style.width = "calc((100% - 24px) * " + a.value / TIME_N + ")";
+  $("timeFillZ").style.right = "12px"; $("timeFillZ").style.left = "auto"; $("timeFillZ").style.width = "calc((100% - 24px) * " + (TIME_N - z.value) / TIME_N + ")";
+}
+function onTime(e) {
+  const a = $("rngTimeA"), z = $("rngTimeZ");
+  // no se cruzan: siempre queda al menos un paso entre los dos
+  if (Number(a.value) > Number(z.value) - 1) { if (e && e.target === a) a.value = Number(z.value) - 1; else z.value = Number(a.value) + 1; }
+  drawTime(); updateExport(); mapDirty = true; dirtyRender = true; render(); if (map) drawMap(false);
+}
+$("rngTimeA").addEventListener("input", onTime);
+$("rngTimeZ").addEventListener("input", onTime);
 $("btnExpTrim").addEventListener("click", () => {
   const on = !trimOn();
   $("btnExpTrim").classList.toggle("on", on); $("btnExpTrim").setAttribute("aria-pressed", String(on));
-  $("expTrim").hidden = !on; drawTrim();
-  updateExport(); mapDirty = true; if (map) drawMap(false);
+  $("expTrim").hidden = !on; drawTrim(); calcTimeSpan(); drawTime();
+  updateExport(); mapDirty = true; dirtyRender = true; render(); if (map) drawMap(false);
   // al activarlo se acerca el mapa a los puntos de comienzo y final
   const pts = privacyPoints();
   if (on && map && pts.length) map.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(0.5), { maxZoom: 15, duration: 0.6 });
@@ -2338,6 +2391,7 @@ function openExport() {
   if ([...$("selFrom").options].some(o => o.value === "h*")) selFrom = "h*";
   minHops = 0; maxHops = 7;
   mapView = "grid"; showView();
+  calcTimeSpan(); drawTime();
   updateExport();
   mapDirty = true; mapFitted = true; dirtyRender = true; render(); if (map) drawMap(false);
   const pts = privacyPoints();
@@ -2357,8 +2411,8 @@ function coverageData() {
   if (!res.cells.length) return null;
   // mes de los datos (el más reciente con hora), no el de la exportación: sirve para filtrar por antigüedad
   let last = 0;
-  for (const r of fileRows || []) if (r.ms && !r.community && r.ms > last) last = r.ms;
-  for (const tr of fileTracks) for (const sg of tr.segs) for (const q of sg) if (q.ms && q.ms > last) last = q.ms;
+  for (const r of fileRows || []) if (r.ms && !r.community && r.ms > last && inTime(r.ms)) last = r.ms;
+  for (const tr of fileTracks) for (const sg of tr.segs) for (const q of sg) if (q.ms && q.ms > last && inTime(q.ms)) last = q.ms;
   const d = new Date(last || Date.now()), p = n => String(n).padStart(2, "0");
   return { format: "meshcover-coverage", version: 1, cellSize: EXPORT_CELL, date: d.getFullYear() + "-" + p(d.getMonth() + 1), cells: res.cells };
 }
