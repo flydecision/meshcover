@@ -302,10 +302,10 @@
     <button id="btnExport" class="sec" data-i18n-title="exportTitle" hidden><span data-i18n="exportBtn">💾 Save / 🌍 Publish</span></button>
     <input type="file" id="fileAny" accept=".csv,.gpx,.txt,.json,text/csv,text/plain,application/gpx+xml,application/xml,text/xml,application/json" multiple hidden>
   </div>
-  <!-- fila 3: nodo, SF y antigüedad, en una sola línea -->
+  <!-- fila 3: SF, nodo y antigüedad, en una sola línea -->
   <div class="mapopts">
-    <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="sfWrap" class="filt sff" data-i18n-title="sfTitle"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><button id="sfBtn" class="fbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sfList" data-i18n-aria="sfTitle"></button><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="sfList" class="combo-list" role="listbox" hidden></div></span><select id="selSf" hidden><option value="0" data-i18n="sfAll">SF</option></select></span>
+    <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
     <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><button id="ageBtn" class="fbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ageList" data-i18n-aria="ageTitle"></button><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="ageList" class="combo-list" role="listbox" hidden></div></span><select id="selAge" hidden><option value="0" data-i18n="ageAll">Dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
   </div>
@@ -838,8 +838,8 @@ function relays(n) { return n != null && !NO_RELAY_ROLES.has(nodeRoles.get(n)); 
 function covRow(r) { return r.community || relays(r.heard); }
 function showHopsCtl() {}
 /* ---------- filtro de SF ---------- */
-// 0 = todos. Lo del mapa de cobertura ya llega filtrado del servidor; la vista previa de exportación no se filtra (se exporta todo)
-let selSf = 0, commSfs = [];
+// 0 = todos (SF7 al abrir). Lo del mapa de cobertura ya llega filtrado del servidor; la vista previa de exportación no se filtra (se exporta todo)
+let selSf = 7, commSfs = [];   // por defecto SF7 (el de la red general)
 function sfFilterOn() { return selSf > 0 && !exportPreviewOn(); }
 function sfOk(sf) { return !sfFilterOn() || sf === selSf; }
 // Línea de tiempo de los SF de tus registros (paquetes, mensajes enviados y posiciones del nodo), para dar SF
@@ -1115,6 +1115,16 @@ async function openFiles(list) {
   // registro sin posiciones propias: solo se avisa si no hay un GPX que haya colocado lo recibido
   if (pendingNoOwn && !placed && !(fileRows || []).some(r => !r.community && r.rxSrc === "gpx")) say(t("noOwnPos"), 25000);
   pendingNoOwn = false;
+  // si tus registros no tienen el SF elegido (p. ej. SF7 por defecto), se pasa al SF que más tienen
+  if (selSf) {
+    const by = new Map();
+    for (const r of fileRows || []) if (!r.community && r.sf) by.set(r.sf, (by.get(r.sf) || 0) + 1);
+    for (const x of fileTx) if (x.sf) by.set(x.sf, (by.get(x.sf) || 0) + 1);
+    if (by.size && !by.has(selSf)) {
+      const top = [...by].sort((a, b) => b[1] - a[1])[0][0];
+      updateSfOptions(); $("selSf").value = String(top); $("selSf").dispatchEvent(new Event("change"));
+    }
+  }
 }
 let pendingNoOwn = false;
 // Nodo sin GPS: los paquetes del registro sin posición se colocan según la hora en un GPX grabado
