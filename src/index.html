@@ -79,8 +79,8 @@
   #dropZone { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; background:rgba(15,20,27,.82); border:4px dashed #2f7df6; color:#e8edf3; font-size:24px; font-weight:600; text-align:center; padding:16px; pointer-events:none; }
   #dropZone[hidden] { display:none; }
   #map { height:62vh; min-height:320px; border:1px solid #2a3340; border-radius:10px; background:#1a2029; }
-  #vCmp[hidden], #cmpWrap[hidden], #ageWrap[hidden], #tblBox[hidden] { display:none; }
-  .filt.cmpf, .filt.agef { margin:0; gap:6px; }
+  #vCmp[hidden], #cmpWrap[hidden], #ageWrap[hidden], #sfWrap[hidden], #tblBox[hidden] { display:none; }
+  .filt.cmpf, .filt.agef, .filt.sff { margin:0; gap:6px; }
   .filt.cmpf select, .filt.agef select { height:29px; padding:0 6px; font-size:16px; }
   #cmpBox { margin:8px 0; font-size:16px; color:#c9d1db; }
   #cmpBox .cmphead { font-weight:700; color:#e6e9ee; margin-bottom:6px; }
@@ -151,21 +151,25 @@
   /* Deslizador doble (mínimo y máximo de saltos): dos «range» superpuestos */
   .filt .dual { position:relative; flex:1 1 140px; min-width:80px; max-width:170px; height:29px; }
   /* anchos fijos para que el deslizador no cambie de tamaño mientras se arrastra */
-  .filt.nodesel { display:inline-flex; margin:0; gap:6px; flex:0 1 auto; min-width:0; }
+  .filt.nodesel { display:inline-flex; margin:0; gap:6px; min-width:0; }
   /* selector de nodo con buscador: campo de texto + lista desplegable filtrada */
-  /* el ancho del selector de nodos y del de fechas se ajusta a su texto (fitFilters), mínimo 160 px */
-  .combo { position:relative; flex:none; min-width:160px; width:160px; display:inline-flex; }
+  /* los tres filtros (Nodos, SF, Fechas) en una sola línea y con el mismo ancho: un tercio cada uno, como mucho 240 px */
+  .mapopts .filt.nodesel, .mapopts .filt.sff, .mapopts .filt.agef { flex:0 1 calc((100% - 16px) / 3); max-width:240px; min-width:0; }
+  .mapopts #cmpWrap { flex:1 0 100%; }
+  .combo { position:relative; flex:1 1 auto; min-width:0; width:100%; display:inline-flex; }
   /* todos los botones del mapa: 160 px como mínimo; si el texto es más largo, se ensanchan */
   .viewrow button, .actrow button, .expbtns button:not(#btnExpClose) { min-width:160px; justify-content:center; }
-  .combo input, .combo #ageBtn { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
+  .combo input, .combo .fbtn { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
                  background:#34465c; border:1px solid #34465c; border-radius:8px; text-overflow:ellipsis; }
   /* embudo de «filtro» delante de los dos desplegables del mapa */
   .combo .ficon { z-index:1; position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#c9d1db; display:flex; }
   /* desplegables con el fondo de los botones; en negrita si no es «todos…» */
-  .combo input.chosen, .combo #ageBtn.chosen { font-weight:700; }
+  .combo input.chosen, .combo .fbtn.chosen { font-weight:700; }
   /* fechas: un botón con la misma lista oscura que el selector de nodos (no la lista del sistema) */
-  .combo #ageBtn { text-align:left; white-space:nowrap; overflow:hidden; cursor:pointer; line-height:normal; }
-  .combo #ageBtn:focus-visible { outline:none; border-color:#2f7df6; }
+  .combo .fbtn { text-align:left; white-space:nowrap; overflow:hidden; cursor:pointer; line-height:normal; }
+  .combo .fbtn:focus-visible { outline:none; border-color:#2f7df6; }
+  /* móvil: menos relleno para que quepa el texto en un tercio de la pantalla */
+  @media (max-width:480px) { .combo input, .combo .fbtn { padding:5px 20px 5px 25px; } .combo .ficon { left:6px; } .combo .caret { right:7px; } }
   .btns.viewrow { margin:10px 0 0; }
   .em { font-size:16px; }   /* emojis siempre a 16 px, aunque el texto del botón sea más pequeño */
   .btns.actrow { margin:8px 0 10px; }
@@ -176,7 +180,7 @@
     background-repeat:no-repeat; background-position:right 9px center; background-size:10px 6px; }
   /* maximizado: separación entre Recepción/Transmisión y los desplegables */
   #mapBox.max .btns.viewrow { margin:0 0 8px; }
-  #mapBox.exporting .nodesel { display:none; }
+  #mapBox.exporting .nodesel, #mapBox.exporting .sff { display:none; }
   .combo input:focus { outline:none; border-color:#2f7df6; }
   .combo .caret { z-index:1; position:absolute; right:9px; top:50%; transform:translateY(-50%); color:#e6e9ee; pointer-events:none; display:flex; }
   .combo-list { position:absolute; left:0; top:calc(100% + 4px); z-index:3000; max-height:min(60vh, 420px);
@@ -298,11 +302,12 @@
     <button id="btnExport" class="sec" data-i18n-title="exportTitle" hidden><span data-i18n="exportBtn">💾 Save / 🌍 Publish</span></button>
     <input type="file" id="fileAny" accept=".csv,.gpx,.txt,.json,text/csv,text/plain,application/gpx+xml,application/xml,text/xml,application/json" multiple hidden>
   </div>
-  <!-- fila 3: nodo y antigüedad, uno al lado del otro -->
+  <!-- fila 3: nodo, SF y antigüedad, en una sola línea -->
   <div class="mapopts">
     <span class="filt nodesel"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><input id="nodeSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="nodeList" data-i18n-aria="nodeSearch"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="nodeList" class="combo-list" role="listbox" hidden></div></span><select id="selFrom" hidden><option value="" data-i18n="allNodes">All nodes</option></select></span>
+    <span id="sfWrap" class="filt sff" data-i18n-title="sfTitle"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><button id="sfBtn" class="fbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sfList" data-i18n-aria="sfTitle"></button><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="sfList" class="combo-list" role="listbox" hidden></div></span><select id="selSf" hidden><option value="0" data-i18n="sfAll">SF</option></select></span>
+    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><button id="ageBtn" class="fbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ageList" data-i18n-aria="ageTitle"></button><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="ageList" class="combo-list" role="listbox" hidden></div></span><select id="selAge" hidden><option value="0" data-i18n="ageAll">Dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
     <span id="cmpWrap" class="filt cmpf" hidden>SF <select id="cmpA" data-i18n-aria="cmpA"></select> <span data-i18n="vs">vs</span> SF <select id="cmpB" data-i18n-aria="cmpB"></select></span>
-    <span id="ageWrap" class="filt agef" hidden data-i18n-title="ageTitle"><span class="combo"><span class="ficon" aria-hidden="true"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 2h9L7 6.3V10L5 11V6.3z"/></svg></span><button id="ageBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ageList" data-i18n-aria="ageTitle"></button><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="ageList" class="combo-list" role="listbox" hidden></div></span><select id="selAge" hidden><option value="0" data-i18n="ageAll">Dates</option><option value="12" data-i18n="age12">Last 12 months</option><option value="6" data-i18n="age6">Last 6 months</option><option value="3" data-i18n="age3">Last 3 months</option></select></span>
   </div>
   <div id="expPanel" class="exppanel" hidden>
     <!-- solo los dos botones y cerrar: el mapa ya muestra lo que se exporta -->
@@ -673,7 +678,7 @@ const I18N = {
     dropHere: "📂 Drop the files here", lowPrec: m => "⚠️ Your node's positions come with reduced precision (~" + m + "), so they are not used for the route or the cells. In the app, turn on position with full precision only on a channel of your own with a key (primary or secondary), and turn it off on the public channel.", errGpx: "the file is not a valid GPX",
     errNoTrack: "it has no track points", errOpen: (f, m) => "Could not open " + f + ": " + m,
     nodeSearch: "Search node", noMatch: "No node matches",
-    ageTitle: "Age of the coverage map data", ageAll: "Dates", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
+    ageTitle: "Age of the coverage map data", sfTitle: "Only data received or sent with this SF (spreading factor)", sfAll: "SF", commEmptySf: sf => "The coverage map has no data with SF" + sf + " yet.", ageAll: "Dates", age12: "📅 Last 12 months", age6: "📅 Last 6 months", age3: "📅 Last 3 months",
     communityBtn: "Coverage map", communityTitle: "Add the shared coverage map uploaded by everyone",
     expUp: "Publish to map", upConfirm: n => "Upload these " + n + " cells to the public coverage map? They are added for everyone.\n\nPrivacy: the uploaded file contains no personal data, but you can check it first by downloading it with the «Save to device» button and opening it with any text editor, or by reviewing the open source code, yourself or with an AI, at https://github.com/flydecision/meshcover",
     upOk: n => "✅ Uploaded: " + n + " cells added to the coverage map. Thanks!", upBusy: "Uploading…",
@@ -745,7 +750,7 @@ const I18N = {
     dropHere: "📂 Suelta aquí los archivos", lowPrec: m => "⚠️ Las posiciones de tu nodo vienen con precisión reducida (~" + m + "), así que no se usan para el recorrido ni para las celdas. En la app, activa la posición con precisión completa solo en un canal propio con clave (primario o secundario), y desactívala en el público.", errGpx: "el archivo no es un GPX válido",
     errNoTrack: "no tiene puntos de recorrido", errOpen: (f, m) => "No se pudo abrir " + f + ": " + m,
     nodeSearch: "Buscar nodo", noMatch: "Ningún nodo coincide",
-    ageTitle: "Antigüedad de los datos del mapa de cobertura", ageAll: "Fechas", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
+    ageTitle: "Antigüedad de los datos del mapa de cobertura", sfTitle: "Solo los datos recibidos o enviados con este SF (factor de dispersión)", sfAll: "SF", commEmptySf: sf => "El mapa de cobertura aún no tiene datos con SF" + sf + ".", ageAll: "Fechas", age12: "📅 Últimos 12 meses", age6: "📅 Últimos 6 meses", age3: "📅 Últimos 3 meses",
     communityBtn: "Mapa de cobertura", communityTitle: "Añadir el mapa de cobertura compartido que ha subido todo el mundo",
     expUp: "Publicar en mapa", upConfirm: n => "¿Subir estas " + n + " celdas al mapa de cobertura público? Se suman para todo el mundo.\n\nPrivacidad: el archivo que se sube no lleva ningún dato personal, pero puedes revisarlo antes descargándolo con el botón «Guardar en equipo» y abriéndolo con cualquier editor de texto, o consultando el código abierto, por tu cuenta o con una IA, en https://github.com/flydecision/meshcover",
     upOk: n => "✅ Subido: " + n + " celdas añadidas al mapa de cobertura. ¡Gracias!", upBusy: "Subiendo…",
@@ -832,9 +837,50 @@ function optedOut(n) { const v = nodeMqtt.get(n); return !!v && !v.ok; }
 function relays(n) { return n != null && !NO_RELAY_ROLES.has(nodeRoles.get(n)); }
 function covRow(r) { return r.community || relays(r.heard); }
 function showHopsCtl() {}
+/* ---------- filtro de SF ---------- */
+// 0 = todos. Lo del mapa de cobertura ya llega filtrado del servidor; la vista previa de exportación no se filtra (se exporta todo)
+let selSf = 0, commSfs = [];
+function sfFilterOn() { return selSf > 0 && !exportPreviewOn(); }
+function sfOk(sf) { return !sfFilterOn() || sf === selSf; }
+// Línea de tiempo de los SF de tus registros (paquetes, mensajes enviados y posiciones del nodo), para dar SF
+// a los puntos que no lo traen (los de un GPX): el SF del dato propio más cercano en el tiempo, a menos de 10 min
+function sfTimes() {
+  const a = [];
+  for (const r of fileRows || []) if (!r.community && r.ms && r.sf) a.push([r.ms, r.sf]);
+  for (const x of fileTx) if (x.ms && x.sf) a.push([x.ms, x.sf]);
+  for (const tr of fileTracks) for (const sg of tr.segs) for (const q of sg) if (q.ms && q.sf) a.push([q.ms, q.sf]);
+  return a.sort((x, y) => x[0] - y[0]);
+}
+function sfAt(times, ms) {
+  if (!ms || !times.length) return null;
+  let lo = 0, hi = times.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (times[m][0] < ms) lo = m + 1; else hi = m; }
+  let best = times[lo];
+  if (lo > 0 && Math.abs(times[lo - 1][0] - ms) < Math.abs(best[0] - ms)) best = times[lo - 1];
+  return Math.abs(best[0] - ms) <= 10 * 60000 ? best[1] : null;
+}
+function ptSf(q, times) { return q.sf || sfAt(times, q.ms); }
+// Lista del desplegable: los SF de tus registros y los del mapa de cobertura
+function updateSfOptions() {
+  const set = new Set(commSfs);
+  for (const r of fileRows || []) if (!r.community && r.sf) set.add(r.sf);
+  for (const x of fileTx) if (x.sf) set.add(x.sf);
+  for (const tr of fileTracks) for (const sg of tr.segs) for (const q of sg) if (q.sf) set.add(q.sf);
+  for (const v of fileVisited) if (!v.community && v.sf) set.add(v.sf);
+  for (const x of fileTxCells) if (!x.community && x.sf) set.add(x.sf);
+  if (selSf) set.add(selSf);
+  const list = [...set].filter(v => v >= 5 && v <= 12).sort((a, b) => a - b), sel = $("selSf"), want = lang + "|" + list.join(",");
+  if (sel.dataset.keys !== want) {
+    sel.dataset.keys = want;
+    sel.innerHTML = '<option value="0">' + esc(t("sfAll")) + "</option>" + list.map(v => '<option value="' + v + '">SF' + v + "</option>").join("");
+  }
+  sel.value = String(selSf);
+  syncSf();
+}
 function rowsView() {
   let all = fileRows || [];
   if (exportPreviewOn() && timeCut()) all = all.filter(r => inTime(r.ms));
+  if (sfFilterOn()) all = all.filter(r => r.community || sfOk(r.sf));
   if (selFrom === "h*") return all.filter(r => r.heard != null && covRow(r));
   if (heardMode()) { const h = Number(selFrom.slice(1)); return all.filter(r => r.heard === h && covRow(r)); }
   const f = selFrom ? Number(selFrom) : null;
@@ -904,6 +950,7 @@ function refreshFromSelect() {
   const ok = selFrom === "" || (selFrom === "h*" && hkeys.length) || (heardMode() ? heardCount.has(Number(selFrom.slice(1))) : count.has(Number(selFrom)));
   sel.value = ok ? selFrom : "";
   if (sel.value !== selFrom) { selFrom = sel.value; }
+  updateSfOptions();
   syncCombo();
 }
 /* ---------- buscador del selector de nodo ---------- */
@@ -912,39 +959,39 @@ const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase
 let comboAct = -1;
 function selLabel() { const o = $("selFrom").selectedOptions[0]; return o ? o.textContent : t("allNodes"); }
 function syncCombo() { if (document.activeElement !== $("nodeSearch")) $("nodeSearch").value = selLabel(); fitFilters(); }
-// Ancho justo para el texto de los dos desplegables (embudo + texto + flechita), mínimo 160 px
-let fitCanvas = null;
-function fitFilters() {
-  const ctx = (fitCanvas = fitCanvas || document.createElement("canvas")).getContext("2d");
-  syncAge();
-  const w = el => { const cs = getComputedStyle(el); ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; return ctx.measureText(el.value != null && el.tagName === "INPUT" ? el.value : el.textContent).width; };
-  for (const el of [$("nodeSearch"), $("ageBtn")]) el.parentElement.style.width = Math.max(160, Math.ceil(w(el)) + 30 + 26 + 4) + "px";
-}
-/* ---------- desplegable de fechas: botón + lista como la de nodos; el <select id="selAge"> oculto guarda el valor ---------- */
-function syncAge() {
-  const sel = $("selAge"), b = $("ageBtn");
+// Los tres filtros tienen el mismo ancho (lo pone el CSS); aquí solo se escribe el texto de los botones
+function fitFilters() { syncAge(); syncSf(); }
+/* ---------- desplegables de fechas y de SF: botón + lista como la de nodos; un <select> oculto guarda el valor ---------- */
+function syncPick(selId, btnId) {
+  const sel = $(selId), b = $(btnId);
   b.textContent = (sel.selectedOptions[0] || sel.options[0]).textContent;
   b.classList.toggle("chosen", sel.value !== "0");
 }
-function openAge() {
-  const sel = $("selAge"), l = $("ageList"), b = $("ageBtn");
-  l.innerHTML = [...sel.options].map(o => '<div class="ci top' + (o.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</div>").join("");
-  const vw = document.documentElement.clientWidth, x = b.getBoundingClientRect().left;
-  l.style.width = "max-content"; l.style.minWidth = b.offsetWidth + "px"; l.style.maxWidth = (vw - 32) + "px"; l.style.left = "0px";
-  l.hidden = false; b.setAttribute("aria-expanded", "true");
-  l.style.left = Math.min(0, vw - 16 - x - l.offsetWidth) + "px";
+function syncAge() { syncPick("selAge", "ageBtn"); }
+function syncSf() { syncPick("selSf", "sfBtn"); }
+function pickDropdown(selId, btnId, listId) {
+  const open = () => {
+    const sel = $(selId), l = $(listId), b = $(btnId);
+    l.innerHTML = [...sel.options].map(o => '<div class="ci top' + (o.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</div>").join("");
+    const vw = document.documentElement.clientWidth, x = b.getBoundingClientRect().left;
+    l.style.width = "max-content"; l.style.minWidth = b.offsetWidth + "px"; l.style.maxWidth = (vw - 32) + "px"; l.style.left = "0px";
+    l.hidden = false; b.setAttribute("aria-expanded", "true");
+    l.style.left = Math.min(0, vw - 16 - x - l.offsetWidth) + "px";
+  };
+  const close = () => { $(listId).hidden = true; $(btnId).setAttribute("aria-expanded", "false"); };
+  $(btnId).addEventListener("click", () => { if ($(listId).hidden) open(); else close(); });
+  $(btnId).addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  $(listId).addEventListener("click", e => {
+    const it = e.target.closest(".ci"); if (!it) return;
+    const sel = $(selId); close();
+    if (sel.value !== it.dataset.v) { sel.value = it.dataset.v; sel.dispatchEvent(new Event("change")); }
+    fitFilters();
+  });
+  // tocar fuera de la lista la cierra
+  document.addEventListener("mousedown", e => { if (!$(listId).hidden && !$(btnId).parentElement.contains(e.target)) close(); });
 }
-function closeAge() { $("ageList").hidden = true; $("ageBtn").setAttribute("aria-expanded", "false"); }
-$("ageBtn").addEventListener("click", () => { if ($("ageList").hidden) openAge(); else closeAge(); });
-$("ageBtn").addEventListener("keydown", e => { if (e.key === "Escape") closeAge(); });
-$("ageList").addEventListener("click", e => {
-  const it = e.target.closest(".ci"); if (!it) return;
-  const sel = $("selAge"); closeAge();
-  if (sel.value !== it.dataset.v) { sel.value = it.dataset.v; sel.dispatchEvent(new Event("change")); }
-  fitFilters();
-});
-// tocar fuera de la lista la cierra
-document.addEventListener("mousedown", e => { if (!$("ageList").hidden && !e.target.closest("#ageWrap .combo")) closeAge(); });
+pickDropdown("selAge", "ageBtn", "ageList");
+pickDropdown("selSf", "sfBtn", "sfList");
 function comboItems() { return [...$("nodeList").querySelectorAll(".ci")]; }
 function drawCombo(q) {
   const f = fold(q.trim()), sel = $("selFrom"), parts = [];
@@ -1412,10 +1459,17 @@ function mapRows() {
 // Segmentos de recorrido que se usan en el mapa: [{pts:[{lat,lon,ms}], name}]
 function mapTracks() {
   const out = [];
-  const cut = exportPreviewOn() && timeCut();
+  const cut = exportPreviewOn() && timeCut(), sfOn = sfFilterOn(), times = sfOn ? sfTimes() : null;
   for (const t of fileTracks) for (const seg of t.segs) {
     const pts = cut ? seg.filter(p => inTime(p.ms)) : seg;
-    if (pts.length) out.push({ pts, name: t.name, gpx: !!t.gpx });
+    if (!sfOn) { if (pts.length) out.push({ pts, name: t.name, gpx: !!t.gpx }); continue; }
+    // con filtro de SF: solo los trozos del recorrido hechos con ese SF (sin unir un trozo con el siguiente)
+    let run = [];
+    for (const p of pts) {
+      if (ptSf(p, times) === selSf) run.push(p);
+      else if (run.length) { out.push({ pts: run, name: t.name, gpx: !!t.gpx }); run = []; }
+    }
+    if (run.length) out.push({ pts: run, name: t.name, gpx: !!t.gpx });
   }
   return out;
 }
@@ -1503,11 +1557,12 @@ function buildGrid(rows, tracks, size) {
   }
   for (const x of txVisible()) { const c = cell(key(x.lat, x.lon)); c.visited = true; c.own = true; if (x.ok) c.txOk++; else c.txFail++; }
   if (!exportPreviewOn()) for (const x of fileTxCells) {
+    if (!x.community && !sfOk(x.sf)) continue;
     const c = cell(key(x.lat, x.lon)); c.visited = true;
     if (x.b != null) { c.comm = true; c.txb = c.txb == null ? x.b : (c.txb === x.b ? x.b : 1); if (x.p != null) c.txp = x.p; }
     else { c.own = true; c.txOk += x.ok; c.txFail += x.n - x.ok; }
   }
-  for (const v of fileVisited) { const c = cell(key(v.lat, v.lon)); c.visited = true; if (!v.community) c.own = true; else commCell(c, v); }
+  for (const v of fileVisited) { if (!v.community && !sfOk(v.sf)) continue; const c = cell(key(v.lat, v.lon)); c.visited = true; if (!v.community) c.own = true; else commCell(c, v); }
   for (const t of tracks) {
     const p = t.pts;
     for (let i = 0; i < p.length; i++) {
@@ -1551,7 +1606,7 @@ function commCell(c, r) {
   if (r.clast && (!c.clast || r.clast > c.clast)) c.clast = r.clast;
 }
 // mensajes enviados que se ven: con posición y fuera de la vista previa de exportación (no se exportan)
-function txVisible() { return exportPreviewOn() ? [] : fileTx.filter(x => x.lat != null && !isNaN(x.lat)); }
+function txVisible() { return exportPreviewOn() ? [] : fileTx.filter(x => x.lat != null && !isNaN(x.lat) && sfOk(x.sf)); }
 // Popup de celda: título (⬇️ Recepción o ⬆️ Transmisión, según la vista) y una lista con viñetas (las vacías se omiten)
 // % redondeado a decenas: si no llegaron todos (o llegó alguno) nunca dice 100 % (o 0 %)
 function txPctTxt(p, band) {
@@ -2221,13 +2276,14 @@ function coverageCells(size, radius) {
   const latRef = Math.round(lats.reduce((a, b) => a + b, 0) / lats.length);
   const mLat = 111320, mLon = 111320 * Math.cos(latRef * Math.PI / 180);
   const key = (lat, lon) => Math.floor(lat * mLat / size) + ":" + Math.floor(lon * mLon / size);
-  const cells = new Map();
-  const cell = k => { if (!cells.has(k)) cells.set(k, { k, n: 0, by: new Map(), txOk: 0, txN: 0 }); return cells.get(k); };
+  // cada celda va por separado para cada SF (para poder filtrar por SF en el mapa de cobertura)
+  const cells = new Map(), times = sfTimes();
+  const cell = (k, sf) => { const kk = k + "|" + (sf || ""); if (!cells.has(kk)) cells.set(kk, { k, sf: sf || null, n: 0, by: new Map(), txOk: 0, txN: 0 }); return cells.get(kk); };
   // mensajes enviados (transmisión): cuántos y cuántos llegaron a la red, por celda
-  for (const x of fileTx) if (x.lat != null && !isNaN(x.lat) && inTime(x.ms)) { const c = cell(key(x.lat, x.lon)); c.txN++; if (x.ok) c.txOk++; }
-  for (const x of fileTxCells) if (x.b == null && !x.community) { const c = cell(key(x.lat, x.lon)); c.txN += x.n; c.txOk += x.ok; }
+  for (const x of fileTx) if (x.lat != null && !isNaN(x.lat) && inTime(x.ms)) { const c = cell(key(x.lat, x.lon), x.sf); c.txN++; if (x.ok) c.txOk++; }
+  for (const x of fileTxCells) if (x.b == null && !x.community) { const c = cell(key(x.lat, x.lon), x.sf); c.txN += x.n; c.txOk += x.ok; }
   for (const r of rows) {
-    const c = cell(key(r.rxLat, r.rxLon)), w = r.w || 1;
+    const c = cell(key(r.rxLat, r.rxLon), r.sf), w = r.w || 1;
     // oído solo a un nodo que no repite: se pasó por ahí, pero no es cobertura de la red
     if (r.heard != null && !covRow(r)) continue;
     c.n += w;
@@ -2241,27 +2297,28 @@ function coverageCells(size, radius) {
     if (r.sf) { b.sf.set(r.sf, (b.sf.get(r.sf) || 0) + w); b.bw = r.bw || b.bw; }
   }
   // celdas por las que se pasó sin recibir (con los tramos largos rellenados, como en la cuadrícula)
-  for (const v of visited) cell(key(v.lat, v.lon));
+  for (const v of visited) cell(key(v.lat, v.lon), v.sf);
   for (const t of tracks) {
     const p = t.pts;
     for (let i = 0; i < p.length; i++) {
+      const sf = ptSf(p[i], times);
       if (i > 0) {
         const d = RT.haversineM(p[i - 1].lat, p[i - 1].lon, p[i].lat, p[i].lon);
         const steps = Math.min(200, Math.floor(d / (size / 2)));
-        for (let j = 1; j <= steps; j++) { const f = j / (steps + 1); cell(key(p[i - 1].lat + (p[i].lat - p[i - 1].lat) * f, p[i - 1].lon + (p[i].lon - p[i - 1].lon) * f)); }
+        for (let j = 1; j <= steps; j++) { const f = j / (steps + 1); cell(key(p[i - 1].lat + (p[i].lat - p[i - 1].lat) * f, p[i - 1].lon + (p[i].lon - p[i - 1].lon) * f), sf); }
       }
-      cell(key(p[i].lat, p[i].lon));
+      cell(key(p[i].lat, p[i].lon), sf);
     }
   }
   const priv = privacyCircles(radius), half = size * Math.SQRT1_2, out = [];
-  let removed = 0;
+  const removedK = new Set();   // celdas quitadas (una vez aunque tengan datos de varios SF)
   for (const c of cells.values()) {
     const [iy, ix] = c.k.split(":").map(Number);
     const lat = (iy + .5) * size / mLat, lon = (ix + .5) * size / mLon;
     // fuera toda celda que toque el círculo de privacidad
-    if (radius > 0 && priv.some(q => RT.haversineM(q.lat, q.lon, lat, lon) < q.r + half)) { removed++; continue; }
+    if (radius > 0 && priv.some(q => RT.haversineM(q.lat, q.lon, lat, lon) < q.r + half)) { removedK.add(c.k); continue; }
     const r1 = v => Math.round(v * 10) / 10;
-    out.push({ lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, n: c.n, ...(c.txN ? { tx: { ok: c.txOk, n: c.txN } } : {}),
+    out.push({ lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, ...(c.sf ? { sf: c.sf } : {}), n: c.n, ...(c.txN ? { tx: { ok: c.txOk, n: c.txN } } : {}),
       nodes: [...c.by].map(([id, b]) => {
         const sf = b.sf.size ? [...b.sf].sort((x, y) => y[1] - x[1])[0][0] : null;
         const o = { id: hexId(id), n: b.n };   // sin nombre: el id basta
@@ -2271,7 +2328,7 @@ function coverageCells(size, radius) {
         return o;
       }) });
   }
-  return { cells: out, removed, priv };
+  return { cells: out, removed: removedK.size, priv };
 }
 // Huecos de privacidad descentrados: cada punto (inicio, fin, parada) se tapa con un círculo cuyo centro
 // se desplaza al azar hasta media «r» y cuyo radio crece lo justo para que todo lo que está a menos de
@@ -2420,7 +2477,7 @@ function coverageData() {
 async function uploadCoverage() {
   const data = coverageData(), msg = $("expUpMsg"), btn = $("btnExpUp");
   if (!data) return;
-  if (!confirm(t("upConfirm", data.cells.length))) return;
+  if (!confirm(t("upConfirm", new Set(data.cells.map(c => c.lat + "," + c.lon)).size))) return;
   btn.disabled = true; msg.hidden = false; msg.style.color = ""; msg.textContent = t("upBusy");
   try {
     const r = await fetch("api/upload.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
@@ -2435,12 +2492,15 @@ async function uploadCoverage() {
 let commAge = 0;
 async function loadCommunity() {
   try {
-    const r = await fetch("api/community.php" + (commAge ? "?months=" + commAge : ""), { cache: "no-cache" });
+    const q = [commAge ? "months=" + commAge : "", selSf ? "sf=" + selSf : ""].filter(Boolean).join("&");
+    const r = await fetch("api/community.php" + (q ? "?" + q : ""), { cache: "no-cache" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const data = await r.json();
     dropCommunity();
+    // SF que hay en todo el mapa de cobertura (aunque ahora se pida uno solo), para el desplegable
+    if (data && Array.isArray(data.sfs)) commSfs = data.sfs.map(Number).filter(v => Number.isInteger(v));
     $("ageWrap").hidden = false; setCommBtn(true);
-    if (!data || !Array.isArray(data.cells) || !data.cells.length) { say(t("commEmpty")); mapDirty = true; dirtyRender = true; refreshFromSelect(); if (map) drawMap(false); return; }
+    if (!data || !Array.isArray(data.cells) || !data.cells.length) { say(selSf ? t("commEmptySf", selSf) : t("commEmpty")); mapDirty = true; dirtyRender = true; refreshFromSelect(); if (map) drawMap(false); return; }
     await addCoverage(data, t("commName"), true);
   } catch (e) { say(t("commErr", e.message)); setCommBtn(hasCommunity()); }
 }
@@ -2491,11 +2551,13 @@ async function addCoverage(data, name, community) {
       if (!isFinite(lat) || !isFinite(lon)) continue;
       const n = Math.max(0, Number(c.n) || 0), cf = c.f != null && Number(c.f) >= 1 ? Number(c.f) : null,
         cfr = [0, 1, 2].includes(c.rx) ? c.rx : null, clast = /^\d{4}-\d{2}$/.test(String(c.last || "")) ? String(c.last) : "";
+      // SF de la celda (archivos nuevos: cada celda va por separado para cada SF); en los antiguos, el de cada nodo
+      const csf = Number.isInteger(c.sf) && c.sf >= 5 && c.sf <= 12 ? c.sf : null;
       // transmisión: {ok, n} en un .json propio; franja 0/1/2 en el mapa de cobertura
       const tx = c.tx;
-      if (tx && typeof tx === "object" && Number.isInteger(tx.n) && Number.isInteger(tx.ok) && tx.n > 0 && tx.ok >= 0 && tx.ok <= tx.n) fileTxCells.push({ lat, lon, community: !!community, ok: tx.ok, n: tx.n });
-      else if ([0, 1, 2].includes(tx)) fileTxCells.push({ lat, lon, community: !!community, b: tx, p: Number.isInteger(c.txp) && c.txp >= 0 && c.txp <= 100 ? c.txp : null });
-      if (!n) { fileVisited.push({ lat, lon, community: !!community, cf, cfr, clast }); continue; }
+      if (tx && typeof tx === "object" && Number.isInteger(tx.n) && Number.isInteger(tx.ok) && tx.n > 0 && tx.ok >= 0 && tx.ok <= tx.n) fileTxCells.push({ lat, lon, community: !!community, ok: tx.ok, n: tx.n, sf: csf });
+      else if ([0, 1, 2].includes(tx)) fileTxCells.push({ lat, lon, community: !!community, sf: csf, b: tx, p: Number.isInteger(c.txp) && c.txp >= 0 && c.txp <= 100 ? c.txp : null });
+      if (!n) { fileVisited.push({ lat, lon, community: !!community, cf, cfr, clast, sf: csf }); continue; }
       let known = 0;
       for (const o of c.nodes || []) {
         let id = parseInt(String(o.id || "").replace("!", ""), 16);
@@ -2506,11 +2568,11 @@ async function addCoverage(data, name, community) {
         rows.push({ ms: null, synthetic: true, community: !!community, cf, cfr, clast, w, seq: null, from: anon ? null : id >>> 0, name: anon ? "" : String(o.name || ""), heard: anon ? null : id >>> 0, heardName: anon ? "" : String(o.name || ""),
           senderLat: null, senderLon: null, rxLat: lat, rxLon: lon, rxAlt: null, rxAcc: null, rxSrc: "", dist: null,
           snr: o.snr != null ? Number(o.snr) : null, rssi: o.rssi != null ? Number(o.rssi) : null,
-          sf: o.sf ? Number(o.sf) : null, bw: o.bw ? Number(o.bw) : null, hops: 0, hopLimit: null, port: null, kind: "coverage", payload: "" });
+          sf: csf || (o.sf ? Number(o.sf) : null), bw: o.bw ? Number(o.bw) : null, hops: 0, hopLimit: null, port: null, kind: "coverage", payload: "" });
       }
       // paquetes de la celda sin nodo oído conocido: cuentan como recibidos
       if (n > known) rows.push({ ms: null, synthetic: true, community: !!community, cf, cfr, clast, w: n - known, seq: null, from: null, name: "", heard: null, heardName: "",
-        senderLat: null, senderLon: null, rxLat: lat, rxLon: lon, rxSrc: "", dist: null, snr: null, rssi: null, sf: null, bw: null,
+        senderLat: null, senderLon: null, rxLat: lat, rxLon: lon, rxSrc: "", dist: null, snr: null, rssi: null, sf: csf, bw: null,
         hops: 0, hopLimit: null, port: null, kind: "coverage", payload: "" });
     }
     fileRows = (fileRows || []).concat(rows); fileNames.push(name);
@@ -2703,7 +2765,7 @@ $("oRx").addEventListener("click", () => setView("grid"));
 $("oTx").addEventListener("click", () => {
   setView("tx");
   // sin mensajes enviados colocados no hay nada que pintar: se explica por qué
-  if (!txVisible().length && !fileTxCells.some(x => !x.community)) say(t(fileTx.length ? "noTxPos" : "noTxData"), 15000);
+  if (!txVisible().length && !fileTxCells.some(x => !x.community && sfOk(x.sf))) say(t(fileTx.length ? "noTxPos" : "noTxData"), 15000);
 });
 for (const id of ["cmpA", "cmpB"]) $(id).addEventListener("change", e => { cmpPick[id] = Number(e.target.value); mapDirty = true; dirtyRender = true; if (map) drawMap(false); });
 // sin deslizador de saltos: siempre se cuentan todos
@@ -2715,6 +2777,11 @@ function setVw() { document.documentElement.style.setProperty("--vw", document.d
 setVw(); window.addEventListener("resize", setVw);
 linkScroll($("tblWrap"), $("tblTop")); linkScroll($("tblTop"), $("tblWrap"));
 window.addEventListener("resize", syncTopScroll);
+// SF: el mapa de cobertura se vuelve a pedir al servidor solo con ese SF; lo propio se filtra aquí
+$("selSf").addEventListener("change", e => {
+  selSf = Number(e.target.value) || 0; syncSf();
+  if (commOn) loadCommunity(); else { mapDirty = true; dirtyRender = true; refreshFromSelect(); if (map) drawMap(false); }
+});
 $("selFrom").addEventListener("change", e => { selFrom = e.target.value; mapDirty = true; mapFitted = false; dirtyRender = true; if (mapOn) setTimeout(() => drawMap(true), 0); });
 render();
 // al arrancar se carga el mapa de cobertura (botón 🗺️ hundido); se quita volviéndolo a pulsar

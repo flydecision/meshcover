@@ -2,7 +2,7 @@
 // Mapa comunitario de cobertura: utilidades comunes a upload.php y community.php.
 // Los datos se guardan en ../data (fuera del alcance de la web gracias a su .htaccess).
 
-const BUILD = 9;
+const BUILD = 10;
 const MIN_FILES_INFO = 5;        // con menos subidas en total, no se publican pasadas ni recepción por celda (privacidad)                  // versión de community.json: al cambiarla se rehace
 const CELL_SIZE = 250;            // tamaño fijo de celda de los archivos exportados por la página
 const MAX_BYTES = 524288;         // 512 KB por subida
@@ -67,6 +67,8 @@ function clean_coverage($data): array {
       $cn[] = $node;
     }
     $cell = ['lat' => round($lat, 6), 'lon' => round($lon, 6), 'n' => (int)$n, 'nodes' => $cn];
+    // SF de la celda (opcional): los archivos nuevos llevan cada celda por separado para cada SF
+    if (array_key_exists('sf', $c)) { $v = num($c['sf'], 5, 12); if ($v === null || floor($v) != $v) throw new Exception('sf'); $cell['sf'] = (int)$v; }
     // transmisión (opcional): mensajes enviados en la celda y cuántos llegaron a la red
     if (array_key_exists('tx', $c)) {
       $t = $c['tx']; $tn = is_array($t) ? num($t['n'] ?? null, 1, 100000) : null; $to = is_array($t) ? num($t['ok'] ?? null, 0, 100000) : null;
@@ -81,6 +83,17 @@ function clean_coverage($data): array {
 
 // Antigüedades que se pueden pedir (meses; 0 = todo)
 const AGES = [0, 3, 6, 12];
+// SF que se pueden pedir (0 = todos)
+const SFS = [0, 5, 6, 7, 8, 9, 10, 11, 12];
+
+// SF con más paquetes entre los nodos de una celda (subidas antiguas, sin SF por celda); null si no hay
+function nodes_sf(array $nodes): ?int {
+  $by = [];
+  foreach ($nodes as $o) if (isset($o['sf'])) $by[(int)$o['sf']] = ($by[(int)$o['sf']] ?? 0) + (int)$o['n'];
+  if (!$by) return null;
+  arsort($by);
+  return (int)array_key_first($by);
+}
 
 // Suma las subidas en un solo archivo: por celda se suman los paquetes y, por nodo,
 // SNR y RSSI se combinan con la media ponderada por nº de paquetes; el SF es el de más paquetes.
@@ -88,21 +101,28 @@ const AGES = [0, 3, 6, 12];
 // (privacidad: con pocas personas subiendo, los números exactos alrededor de un hueco señalan su casa):
 // f = 1, 2 (2–4) o 5 (5 o más); rx = 0 nunca, 1 a veces, 2 siempre. Y el mes más reciente (last).
 // Con $months > 0 solo cuentan las subidas de los últimos $months meses (por el mes de los datos).
-function build_community(string $dir, int $months = 0): array {
-  $cells = []; $files = 0;
+// Con $sf > 0 solo cuentan las celdas de ese SF. Las subidas antiguas no llevan SF por celda: se toma el de sus nodos
+// y, en las celdas sin nodos, el de la subida si toda ella tiene un solo SF (si no, esas celdas solo salen con «todos»).
+function build_community(string $dir, int $months = 0, int $sf = 0): array {
+  $cells = []; $files = 0; $sfs = [];
   $since = $months > 0 ? gmdate('Y-m', strtotime('first day of -' . ($months - 1) . ' month')) : '';
   foreach (glob("$dir/uploads/*.json") ?: [] as $f) {
     $d = json_decode((string)@file_get_contents($f), true);
     if (!is_array($d) || !is_array($d['cells'] ?? null)) continue;
     $date = (string)($d['date'] ?? '');
     if ($since !== '' && strcmp($date, $since) < 0) continue;
-    $files++;
+    $all = [];
+    foreach ($d['cells'] as $c) { $s = $c['sf'] ?? nodes_sf($c['nodes'] ?? []); if ($s !== null) $all[$s] = true; }
+    $fileSf = count($all) === 1 ? (int)array_key_first($all) : null;
+    $mine = [];   // celdas de esta subida (una celda con varios SF cuenta una sola vez en f y fr)
     foreach ($d['cells'] as $c) {
+      $csf = isset($c['sf']) ? (int)$c['sf'] : (nodes_sf($c['nodes'] ?? []) ?? $fileSf);
+      if ($csf !== null) $sfs[$csf] = true;
+      if ($sf > 0 && $csf !== $sf) continue;
       $k = sprintf('%.6f,%.6f', $c['lat'], $c['lon']);
       if (!isset($cells[$k])) $cells[$k] = ['lat' => $c['lat'], 'lon' => $c['lon'], 'n' => 0, 'f' => 0, 'fr' => 0, 'txo' => 0, 'txn' => 0, 'last' => '', 'nodes' => []];
       $cells[$k]['n'] += $c['n'];
-      $cells[$k]['f']++;
-      if ($c['n'] > 0) $cells[$k]['fr']++;
+      $mine[$k] = ($mine[$k] ?? false) || $c['n'] > 0;
       if (isset($c['tx'])) { $cells[$k]['txo'] += $c['tx']['ok']; $cells[$k]['txn'] += $c['tx']['n']; }
       if (strcmp($date, $cells[$k]['last']) > 0) $cells[$k]['last'] = $date;
       foreach ($c['nodes'] as $o) {
@@ -116,6 +136,8 @@ function build_community(string $dir, int $months = 0): array {
         unset($a);
       }
     }
+    foreach ($mine as $k => $rx) { $cells[$k]['f']++; if ($rx) $cells[$k]['fr']++; }
+    if ($mine) $files++;
   }
   $out = []; $info = $files >= MIN_FILES_INFO;
   foreach ($cells as $c) {
@@ -124,7 +146,7 @@ function build_community(string $dir, int $months = 0): array {
       $o = ['id' => $a['id'], 'n' => $a['n']];
       if ($a['ws']) $o['snr'] = round($a['snr'] / $a['ws'], 1);
       if ($a['wr']) $o['rssi'] = (int)round($a['rssi'] / $a['wr']);
-      if ($a['sf']) { arsort($a['sf']); [$sf, $bw] = explode('|', (string)array_key_first($a['sf'])); $o['sf'] = (int)$sf; if ($bw !== '') $o['bw'] = (float)$bw; }
+      if ($a['sf']) { arsort($a['sf']); [$nsf, $bw] = explode('|', (string)array_key_first($a['sf'])); $o['sf'] = (int)$nsf; if ($bw !== '') $o['bw'] = (float)$bw; }
       $nodes[] = $o;
     }
     $o = ['lat' => $c['lat'], 'lon' => $c['lon'], 'n' => $c['n']];
@@ -136,13 +158,14 @@ function build_community(string $dir, int $months = 0): array {
     $o['last'] = $c['last']; $o['nodes'] = $nodes;
     $out[] = $o;
   }
+  $sfs = array_keys($sfs); sort($sfs);
   return ['format' => 'meshcover-coverage', 'version' => 1, 'build' => BUILD, 'cellSize' => CELL_SIZE, 'date' => gmdate('Y-m'),
-          'months' => $months, 'files' => $files, 'cells' => $out];
+          'months' => $months, 'sf' => $sf, 'sfs' => $sfs, 'files' => $files, 'cells' => $out];
 }
 
 // Recalcula community.json si falta o si ha cambiado la carpeta de subidas (también al borrar una a mano)
-function community_file(string $dir, int $months = 0): string {
-  $f = $months > 0 ? "$dir/community_$months.json" : "$dir/community.json";
+function community_file(string $dir, int $months = 0, int $sf = 0): string {
+  $f = "$dir/community" . ($months > 0 ? "_$months" : '') . ($sf > 0 ? "_sf$sf" : '') . '.json';
   clearstatcache();
   $newest = filemtime("$dir/uploads") ?: 0;
   foreach (glob("$dir/uploads/*.json") ?: [] as $u) $newest = max($newest, filemtime($u) ?: 0);
@@ -154,7 +177,7 @@ function community_file(string $dir, int $months = 0): string {
     $lock = fopen("$dir/.lock", 'c');
     if ($lock) flock($lock, LOCK_EX);
     $tmp = "$f." . bin2hex(random_bytes(4));
-    file_put_contents($tmp, json_encode(build_community($dir, $months), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    file_put_contents($tmp, json_encode(build_community($dir, $months, $sf), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     rename($tmp, $f);
     if ($lock) { flock($lock, LOCK_UN); fclose($lock); }
   }
