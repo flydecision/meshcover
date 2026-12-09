@@ -629,7 +629,7 @@ const I18N = {
     appTitle: "MeshCover", tagline: "Meshtastic coverage (unofficial)", reload: "Reload the page", help: "Help", close: "Close", open: "Add Logs", clear: "Clear", ok: "OK", seeRx: "See ⬇️ Rx", seeTx: "See ⬆️ Tx", noTxData: "Your logs have no sent messages. To measure transmission, send a short message to your private channel now and then during the route.", noTxPos: "Your sent messages have no position. Open the GPX of the route too.",
     openTitle: "Add the packet log exported from the Meshtastic app (.txt), or CSV and GPX files. Each file adds to what is already on the map",
     clearTitle: "Remove everything opened from the map",
-    node: "Node", allNodes: "Nodes", view: "View",
+    node: "Node", allNodes: "Nodes", listAllNodes: "All nodes", listAllSf: "All SF", listAllAge: "All dates", view: "View",
     grid: "Reception", cmp: "Compare", cmpTitle: "Compare two spreading factors (SF) cell by cell", vs: "vs", cmpA: "First SF", cmpB: "Second SF",
     cmpBoth: "Both", cmpOnly: sf => "Only SF" + sf, cmpNone: "Neither",
     cmpHead: (a, b) => "SF" + a + " vs SF" + b + " on the same route",
@@ -701,7 +701,7 @@ const I18N = {
     appTitle: "MeshCover", tagline: "Cobertura Meshtastic (no oficial)", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
     openTitle: "Añadir el registro de paquetes exportado de la app Meshtastic (.txt), o CSV y GPX. Cada archivo se suma a lo que ya hay en el mapa",
     clearTitle: "Quitar del mapa todo lo abierto",
-    node: "Nodo", allNodes: "Nodos", view: "Vista",
+    node: "Nodo", allNodes: "Nodos", listAllNodes: "Todos los nodos", listAllSf: "Todos los SF", listAllAge: "Todas las fechas", view: "Vista",
     grid: "Recepción", cmp: "Comparar", cmpTitle: "Comparar dos factores de dispersión (SF) celda a celda", vs: "frente a", cmpA: "Primer SF", cmpB: "Segundo SF",
     cmpBoth: "Los dos", cmpOnly: sf => "Solo SF" + sf, cmpNone: "Ninguno",
     cmpHead: (a, b) => "SF" + a + " frente a SF" + b + " en la misma ruta",
@@ -969,10 +969,11 @@ function syncPick(selId, btnId) {
 }
 function syncAge() { syncPick("selAge", "ageBtn"); }
 function syncSf() { syncPick("selSf", "sfBtn"); }
-function pickDropdown(selId, btnId, listId) {
+// en la lista, la opción «todos» no repite el título del filtro: dice «Todos los…» (allKey)
+function pickDropdown(selId, btnId, listId, allKey) {
   const open = () => {
     const sel = $(selId), l = $(listId), b = $(btnId);
-    l.innerHTML = [...sel.options].map(o => '<div class="ci top' + (o.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</div>").join("");
+    l.innerHTML = [...sel.options].map(o => '<div class="ci top' + (o.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(o.value) + '">' + esc(o.value === "0" ? t(allKey) : o.textContent) + "</div>").join("");
     const vw = document.documentElement.clientWidth, x = b.getBoundingClientRect().left;
     l.style.width = "max-content"; l.style.minWidth = b.offsetWidth + "px"; l.style.maxWidth = (vw - 32) + "px"; l.style.left = "0px";
     l.hidden = false; b.setAttribute("aria-expanded", "true");
@@ -990,14 +991,15 @@ function pickDropdown(selId, btnId, listId) {
   // tocar fuera de la lista la cierra
   document.addEventListener("mousedown", e => { if (!$(listId).hidden && !$(btnId).parentElement.contains(e.target)) close(); });
 }
-pickDropdown("selAge", "ageBtn", "ageList");
-pickDropdown("selSf", "sfBtn", "sfList");
+pickDropdown("selAge", "ageBtn", "ageList", "listAllAge");
+pickDropdown("selSf", "sfBtn", "sfList", "listAllSf");
 function comboItems() { return [...$("nodeList").querySelectorAll(".ci")]; }
 function drawCombo(q) {
   const f = fold(q.trim()), sel = $("selFrom"), parts = [];
   for (const el of sel.children) {
     if (el.tagName === "OPTION") {
-      if (!f || fold(el.textContent).includes(f)) parts.push('<div class="ci top' + (el.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(el.value) + '">' + esc(el.textContent) + "</div>");
+      const txt = el.value === "" ? t("listAllNodes") : el.textContent;
+      if (!f || fold(txt).includes(f)) parts.push('<div class="ci top' + (el.value === sel.value ? " sel" : "") + '" role="option" data-v="' + esc(el.value) + '">' + esc(txt) + "</div>");
     } else {
       const its = [...el.children].filter(o => !f || fold(o.textContent).includes(f));
       if (its.length) parts.push('<div class="cg">' + esc(el.label) + "</div>" +
