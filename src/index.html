@@ -158,7 +158,7 @@
   .mapopts #cmpWrap { flex:1 0 100%; }
   .combo { position:relative; flex:1 1 auto; min-width:0; width:100%; display:inline-flex; }
   /* todos los botones del mapa: 160 px como mínimo; si el texto es más largo, se ensanchan */
-  .viewrow button, .actrow button, .expbtns button:not(#btnExpClose) { min-width:160px; justify-content:center; }
+  .viewrow button, .actrow button, .expbtns button:not(#btnExpClose):not(#btnLiveClose) { min-width:160px; justify-content:center; }
   .combo input, .combo .fbtn { width:100%; min-width:0; height:29px; box-sizing:border-box; padding:5px 26px 5px 30px; font-size:16px; color:#e6e9ee;
                  background:#34465c; border:1px solid #34465c; border-radius:8px; text-overflow:ellipsis; }
   /* embudo de «filtro» delante de los dos desplegables del mapa */
@@ -211,7 +211,21 @@
   .exptrim .trimhint { color:#9aa4b2; font-size:14px; }
   #timeTrim { margin-top:6px; }
   #timeTrim[hidden] { display:none; }
-  #btnExpUp { background:#1f7a45; }   /* publicar: verde, el paso definitivo */
+  #btnExpUp { background:#1f7a45; }
+  /* ᛒ En directo */
+  #livePanel { position:relative; }
+  #livePanel .expbtns { padding-right:37px; }
+  #btnLiveClose { position:absolute; top:8px; right:8px; width:29px; padding:0; justify-content:center; }
+  #btnLiveCon, #btnLiveGpx { min-width:180px; justify-content:center; white-space:nowrap; }
+  #btnLiveCon.on, #btnLive.on { background:#2f7df6; color:#fff; box-shadow:inset 0 2px 4px #0008; }
+  #livePanel .expbtns > * { flex-shrink:0; }
+  #liveNode { height:29px; width:260px; min-width:0; max-width:100%; flex:0 1 260px; font-size:16px; background:#1a2029; color:#e6e9ee; border:1px solid #3a4150; border-radius:6px; padding:0 8px; }
+  #liveInfo { margin-top:8px; color:#e6e9ee; }
+  #liveInfo:empty { display:none; }
+  #liveHint { margin-top:6px; color:#9aa4b2; font-size:14px; }
+  .livem { width:16px; height:16px; border-radius:50%; background:#ff7a00; border:3px solid #fff; box-shadow:0 0 0 2px #ff7a0088, 0 0 6px #000a; box-sizing:border-box; }
+  .leaflet-tooltip.livelbl { background:#ff7a00; color:#fff; border:0; font-weight:700; box-shadow:0 1px 4px #0008; }
+  .leaflet-tooltip.livelbl::before { display:none; }   /* publicar: verde, el paso definitivo */
   .expbtns button { height:29px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; }
   #tblNote { color:#9aa4b2; margin:10px 0 6px; line-height:1.4; }
   .combo-list .none { padding:8px 10px; color:#9aa4b2; }
@@ -295,6 +309,8 @@
   <!-- fila 2: registros propios -->
   <div class="btns actrow">
     <button id="btnOpen" class="sec" data-i18n-title="openTitle">📂 <span data-i18n="open">Add Logs</span></button>
+    <!-- en directo: nodo conectado por Bluetooth y recorrido de otro nodo -->
+    <button id="btnLive" class="sec" data-i18n-title="liveTitle" aria-pressed="false"><span class="bt">ᛒ</span> <span data-i18n="live">Live</span></button>
     <button id="btnClear" class="sec" data-i18n-title="clearTitle" hidden>🗑 <span data-i18n="clear">Clear</span></button>
     <!-- ver tus registros como recepción o como transmisión (solo con registros propios) -->
     <button id="oRx" class="sec vw" data-i18n-title="gridTitle" hidden><span data-i18n="seeRx">See ⬇️ Rx</span></button>
@@ -327,12 +343,18 @@
     <div id="expInfo" hidden></div>
     <div id="expUpMsg" hidden></div>
   </div>
+  <div id="livePanel" class="exppanel" hidden>
+    <div class="expbtns"><button id="btnLiveCon">ᛒ <span id="liveConTxt" data-i18n="liveCon">Connect node</span></button><select id="liveNode" data-i18n-aria="livePick"><option value="" data-i18n="livePick">Node to follow…</option></select><button id="btnLiveGpx" class="sec">💾 <span data-i18n="liveGpx">Save track (GPX)</span></button><button id="btnLiveClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <div id="liveInfo"></div>
+    <div id="liveHint" data-i18n="liveHint"></div>
+  </div>
   <div id="map"></div>
   <div class="legend">
     <span id="lgScale" style="display:contents"></span>
     <span id="lgNone" hidden><i style="background:rgba(26,29,34,.6);border-radius:1px;border:1px solid #555"></i><span data-i18n="noRx">No reception</span></span>
     <span id="lgLow"><i class="lglow"></i><span data-i18n="lgLowRel">Low reliability</span></span>
     <span id="lgTrack"><i style="background:#2f7df6;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:0"></i><span data-i18n="track">Track</span></span>
+    <span id="lgLive" hidden><i style="background:#ff7a00;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:0"></i><span data-i18n="lgLive">Followed node</span></span>
     <span id="lgGpx" hidden><i style="background:#000;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:1px solid #8a96a6"></i><span data-i18n="trackGpx">Track (GPX)</span></span>
     <span id="lgRelay" hidden></span>
     <span id="lgTx" hidden><span class="txm ok lgm">✓</span><span class="txm ko lgm" style="margin-left:2px">✗</span> <span data-i18n="lgTx">Message sent: network heard it / nobody</span></span>
@@ -695,7 +717,18 @@ const I18N = {
     medMargin: (m, w, b) => "Median margin " + m + " dB (worst " + w + ", best " + b + ")",
     bestNode: n => "Best node: " + n, nNodes: n => n + " nodes heard", sfLimitTxt: (sf, l) => "SF" + sf + " limit " + l + " dB",
     restore: "Restore", maximize: "Maximize map", myLoc: "Go to my location", myLocErr: "Could not get your location (check the browser location permission).",
-    directPl: "direct", lastPos: "Last position", lastHeard: "Last heard", relayedWord: "relayed", maxDist: "Max distance"
+    directPl: "direct", lastPos: "Last position", lastHeard: "Last heard", relayedWord: "relayed", maxDist: "Max distance",
+    live: "Live", liveTitle: "Connect your node over Bluetooth and watch another node's route live on the map",
+    liveCon: "Connect node", liveDis: "Disconnect", liveConnecting: "Connecting…", livePick: "Node to follow…", liveGpx: "Save track (GPX)",
+    liveHint: "Close the Meshtastic app first: the node accepts only one Bluetooth connection. Keep this tab open and the screen on. On Windows, pair the node in Settings › Bluetooth first.",
+    liveNoBt: "This browser has no Web Bluetooth. Use Chrome or Edge on a computer or on Android (it does not work on iPhone).",
+    liveOn: d => "ᛒ Connected to " + d, liveReconn: "ᛒ Connection lost: reconnecting…", liveLoading: "loading nodes…",
+    liveChoose: "Choose the node to follow.", liveWait: n => "Following " + n + ": waiting for its position…",
+    liveStat: (n, k, ago) => "Following " + n + ": " + k + (k === 1 ? " point" : " points") + " · last position " + ago,
+    liveSig: (snr, h) => " · SNR " + snr + " dB" + (h ? " (" + h + ")" : ""),
+    liveLowPrec: n => "The positions of " + n + " arrive with low precision (approximate area). Send them on your private channel with precision at maximum.",
+    liveNoPts: "There is no track to save yet.", liveErr: m => "Could not connect: " + m, liveRecon: "Reconnected ✓",
+    lgLive: "Followed node", liveTrackName: n => "Live: " + n
   },
   es: {
     appTitle: "MeshCover", tagline: "Cobertura Meshtastic (no oficial)", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
@@ -767,7 +800,18 @@ const I18N = {
     medMargin: (m, w, b) => "Margen mediano " + m + " dB (peor " + w + ", mejor " + b + ")",
     bestNode: n => "Mejor nodo: " + n, nNodes: n => n + " nodos oídos", sfLimitTxt: (sf, l) => "SF" + sf + " límite " + l + " dB",
     restore: "Volver", maximize: "Maximizar mapa", myLoc: "Ir a mi ubicación", myLocErr: "No se pudo obtener tu ubicación (revisa el permiso de ubicación del navegador).",
-    directPl: "directos", lastPos: "Última posición", lastHeard: "Último paquete", relayedWord: "con saltos", maxDist: "Distancia máxima"
+    directPl: "directos", lastPos: "Última posición", lastHeard: "Último paquete", relayedWord: "con saltos", maxDist: "Distancia máxima",
+    live: "En directo", liveTitle: "Conecta tu nodo por Bluetooth y mira en el mapa, en directo, la ruta de otro nodo",
+    liveCon: "Conectar nodo", liveDis: "Desconectar", liveConnecting: "Conectando…", livePick: "Nodo a seguir…", liveGpx: "Guardar recorrido (GPX)",
+    liveHint: "Cierra antes la app Meshtastic: el nodo solo admite una conexión Bluetooth. Deja esta pestaña abierta y la pantalla encendida. En Windows, empareja antes el nodo en Configuración › Bluetooth.",
+    liveNoBt: "Este navegador no tiene Bluetooth web. Usa Chrome o Edge en un ordenador o en Android (en iPhone no funciona).",
+    liveOn: d => "ᛒ Conectado a " + d, liveReconn: "ᛒ Se perdió la conexión: reconectando…", liveLoading: "cargando nodos…",
+    liveChoose: "Elige el nodo que quieres seguir.", liveWait: n => "Siguiendo a " + n + ": esperando su posición…",
+    liveStat: (n, k, ago) => "Siguiendo a " + n + ": " + k + (k === 1 ? " punto" : " puntos") + " · última posición " + ago,
+    liveSig: (snr, h) => " · SNR " + snr + " dB" + (h ? " (" + h + ")" : ""),
+    liveLowPrec: n => "Las posiciones de " + n + " llegan con poca precisión (zona aproximada). Que las mande por vuestro canal privado con la precisión al máximo.",
+    liveNoPts: "Aún no hay recorrido que guardar.", liveErr: m => "No se pudo conectar: " + m, liveRecon: "Reconectado ✓",
+    lgLive: "Nodo seguido", liveTrackName: n => "En directo: " + n
   }
 };
 let lang = "es";   // español por defecto; el selector guarda la elección
@@ -1067,7 +1111,7 @@ function render() {
   const sig = [rows.length, fileRows ? fileRows.length : 0,
                fileTracks.length, selFrom, minHops, maxHops, mapView, cellSize].join("|");
   if (sig !== lastMapSig) { lastMapSig = sig; mapDirty = true; }
-  if (map) drawMap(false);
+  if (map) drawMap(false, true);   // con un popup abierto se espera a que se cierre (llegan datos en directo)
 }
 // Tabla ordenable: tocar una cabecera ordena por esa columna; otra vez, al revés. Lo vacío va siempre al final
 var tblSort = { k: "ms", dir: -1 };
@@ -1198,9 +1242,10 @@ function askSf(name) {
 document.addEventListener("click", e => { if (sfPending.length && !$("sfAsk").contains(e.target)) closeSfAsk(); }, true);
 // «🗑 Limpiar»: quita del mapa todo lo abierto
 function clearAll() {
-  if (!fileRows && !fileTracks.length && !fileVisited.length && !commOn) return;
+  if (!fileRows && !fileTracks.length && !fileVisited.length && !commOn && !liveHasData()) return;
   fileRows = null; fileNames = []; fileTracks = []; fileVisited = []; fileTx = []; fileTxCells = [];
   nodeRoles = new Map(); nodeMqtt = new Map();
+  liveClear();
   closeSfAsk();
   $("ageWrap").hidden = true; setCommBtn(false);
   if (expPreview) expPreview.comm = false;
@@ -1219,7 +1264,8 @@ const LEAFLET_SRC = [
 ];
 let keepUrlView = false;
 let map = null, mapLayer = null, mapOn = false, mapDirty = true, mapFitted = false;
-const GPX_COLOR = "#000000";   // el recorrido del GPX del móvil, en negro (el del nodo sigue azul)
+const GPX_COLOR = "#000000";
+const LIVE_COLOR = "#ff7a00";   // recorrido en directo del nodo seguido (ᛒ En directo)   // el recorrido del GPX del móvil, en negro (el del nodo sigue azul)
 let fileRows = null, fileNames = [], fileTracks = [];
 let fileTxCells = [];   // transmisión por celda de archivos de cobertura (.json propio: {ok, n}; mapa de cobertura: franja b)
 let fileTx = [];        // mensajes enviados con su resultado (transmisión: ¿te oyó la red?)
@@ -1474,14 +1520,14 @@ function mapTracks() {
   const cut = exportPreviewOn() && timeCut(), sfOn = sfFilterOn(), times = sfOn ? sfTimes() : null;
   for (const t of fileTracks) for (const seg of t.segs) {
     const pts = cut ? seg.filter(p => inTime(p.ms)) : seg;
-    if (!sfOn) { if (pts.length) out.push({ pts, name: t.name, gpx: !!t.gpx }); continue; }
+    if (!sfOn) { if (pts.length) out.push({ pts, name: t.name, gpx: !!t.gpx, live: !!t.live }); continue; }
     // con filtro de SF: solo los trozos del recorrido hechos con ese SF (sin unir un trozo con el siguiente)
     let run = [];
     for (const p of pts) {
       if (ptSf(p, times) === selSf) run.push(p);
-      else if (run.length) { out.push({ pts: run, name: t.name, gpx: !!t.gpx }); run = []; }
+      else if (run.length) { out.push({ pts: run, name: t.name, gpx: !!t.gpx, live: !!t.live }); run = []; }
     }
-    if (run.length) out.push({ pts: run, name: t.name, gpx: !!t.gpx });
+    if (run.length) out.push({ pts: run, name: t.name, gpx: !!t.gpx, live: !!t.live });
   }
   return out;
 }
@@ -1873,7 +1919,7 @@ function drawMap(fit, fromZoom) {
 
   // recorridos (del nodo o de un GPX externo, los dos en azul)
   for (const tr of tracks) {
-    const tc = tr.gpx ? GPX_COLOR : "#2f7df6";
+    const tc = tr.live ? LIVE_COLOR : tr.gpx ? GPX_COLOR : "#2f7df6";
     if (tr.pts.length > 1) {
       L.polyline(tr.pts.map(p => [p.lat, p.lon]), { color: tc, weight: 4, opacity: .85 })
         .bindPopup(t("track") + ": " + esc(tr.name)).addTo(mapLayer);
@@ -1894,8 +1940,10 @@ function drawMap(fit, fromZoom) {
   const own = hasOwnData();
   $("lgNode").hidden = !own;
   // GPX y nodo van del mismo azul: una sola entrada «Recorrido»
-  $("lgTrack").hidden = !tracks.length;
+  $("lgTrack").hidden = !tracks.some(x => !x.live);
   $("lgGpx").hidden = true;
+  // ᛒ en directo: posición actual del nodo seguido
+  $("lgLive").hidden = !(typeof drawLive === "function" && drawLive(pts, ownPts)) && !tracks.some(x => x.live);
 
   // emisores
   // emisores; en «oído directamente», los nodos oídos (aunque solo repitan)
@@ -2799,6 +2847,414 @@ render();
 // al arrancar se carga el mapa de cobertura (botón 🗺️ hundido); se quita volviéndolo a pulsar
 startMap().then(() => { if (map) loadCommunity(); });
 setInterval(() => { if (dirtyRender) { dirtyRender = false; render(); } }, 600);
+</script>
+<script>
+"use strict";
+/* ==================== ᛒ En directo: tu nodo por Bluetooth y el recorrido de otro nodo ====================
+ * La web se conecta por Web Bluetooth (Chrome o Edge en ordenador y Android; iPhone no lo tiene) al nodo,
+ * le pide su configuración y va leyendo los paquetes que oye. Cada posición del nodo elegido alarga su
+ * recorrido (naranja) y los paquetes recibidos se añaden a tus registros como cobertura de recepción:
+ *  · los del nodo seguido, en su posición (como el modo «el que se mueve es el emisor» de los registros .txt);
+ *  · los de los demás, en tu posición, solo si tu nodo se mueve y tiene GPS.
+ * Las posiciones de otro nodo solo llegan si las manda por un canal que tu nodo descifra (con PSK) y con
+ * precisión; por el canal público llegan recortadas (zona aproximada) y no se dibujan. */
+const BLE_SVC = "6ba1b218-15a8-461f-9fa8-5dcae273eafd", BLE_TO = "f75c76d2-129e-4dad-a1dd-7866124401e7",
+      BLE_FROM = "2c55e69e-4993-11ed-b878-0242ac120002", BLE_NUM = "ed9da18c-a800-4f66-a670-aa7547e34453";
+const PB = (() => {
+  function varint(u8, p) {
+    let v = 0n, sh = 0n, b;
+    for (;;) {
+      if (p >= u8.length) throw new Error("varint");
+      b = u8[p++]; v |= BigInt(b & 0x7f) << sh;
+      if (!(b & 0x80)) break;
+      sh += 7n; if (sh > 63n) throw new Error("varint");
+    }
+    return { v, p };
+  }
+  function bytes(v) {
+    let x = BigInt(v), out = [];
+    for (;;) { const b = Number(x & 0x7fn); x >>= 7n; if (!x) { out.push(b); break; } out.push(b | 0x80); }
+    return out;
+  }
+  // campos de un mensaje: [{n, wt, vi?, s?, e?}]
+  function fields(u8) {
+    const out = []; let i = 0;
+    while (i < u8.length) {
+      const r = varint(u8, i); i = r.p;
+      const tag = Number(r.v), f = { n: tag >>> 3, wt: tag & 7 };
+      if (f.wt === 0) { const x = varint(u8, i); f.vi = x.v; i = x.p; }
+      else if (f.wt === 1) { f.s = i; i += 8; f.e = i; }
+      else if (f.wt === 2) { const x = varint(u8, i); f.s = x.p; f.e = x.p + Number(x.v); i = f.e; }
+      else if (f.wt === 5) { f.s = i; i += 4; f.e = i; }
+      else throw new Error("wiretype " + f.wt);
+      if (f.e > u8.length) throw new Error("campo " + f.n);
+      out.push(f);
+    }
+    return out;
+  }
+  const get = (fs, n) => fs.find(f => f.n === n) || null;
+  const dv = (u8, f) => new DataView(u8.buffer, u8.byteOffset + f.s, 4);
+  const sub = (u8, f) => u8.subarray(f.s, f.e);
+  const u32 = f => Number(f.vi & 0xFFFFFFFFn);
+  const s32 = f => { let n = f.vi & 0xFFFFFFFFn; if (n >= 0x80000000n) n -= 0x100000000n; return Number(n); };
+  const txt = (u8, f) => new TextDecoder("utf-8").decode(sub(u8, f));
+  return { varint, bytes, fields, get, sub, u32, s32, txt,
+    fx32: (u8, f) => f.wt === 5 ? dv(u8, f).getUint32(0, true) : u32(f),
+    sfx32: (u8, f) => f.wt === 5 ? dv(u8, f).getInt32(0, true) : s32(f),
+    flt: (u8, f) => f.wt === 5 ? dv(u8, f).getFloat32(0, true) : null };
+})();
+// Position: latitude_i=1, longitude_i=2, altitude=3, precision_bits=23
+function lvPosition(u8) {
+  const fs = PB.fields(u8), g = n => PB.get(fs, n), o = { lat: null, lon: null, alt: null, pb: null };
+  if (g(1)) o.lat = PB.sfx32(u8, g(1)) * 1e-7;
+  if (g(2)) o.lon = PB.sfx32(u8, g(2)) * 1e-7;
+  if (g(3)) o.alt = PB.s32(g(3));
+  if (g(23)) o.pb = PB.u32(g(23));
+  return o;
+}
+// User: long_name=2, short_name=3, role=7
+const LV_ROLES = ["CLIENT", "CLIENT_MUTE", "ROUTER", "ROUTER_CLIENT", "REPEATER", "TRACKER", "SENSOR", "TAK", "CLIENT_HIDDEN", "LOST_AND_FOUND", "TAK_TRACKER", "ROUTER_LATE", "CLIENT_BASE"];
+function lvUser(u8) {
+  const fs = PB.fields(u8), g = n => PB.get(fs, n);
+  return { long: g(2) ? PB.txt(u8, g(2)).trim() : "", short: g(3) ? PB.txt(u8, g(3)).trim() : "", role: g(7) ? LV_ROLES[PB.u32(g(7))] || null : "CLIENT" };
+}
+// MeshPacket (2.x): from=1, to=2, channel=3, decoded=4 (Data: portnum=1, payload=2, bitfield=9), id=6, rx_snr=8,
+// hop_limit=9, rx_rssi=12, via_mqtt=14, hop_start=15, relay_node=19 (último byte), transport_mechanism=21
+function lvPacket(u8) {
+  const fs = PB.fields(u8), g = n => PB.get(fs, n);
+  const p = { from: g(1) ? PB.fx32(u8, g(1)) >>> 0 : null, id: g(6) ? PB.fx32(u8, g(6)) >>> 0 : null,
+    snr: g(8) ? PB.flt(u8, g(8)) : null, hopLimit: g(9) && g(9).wt === 0 ? PB.u32(g(9)) : null, rssi: g(12) ? PB.s32(g(12)) : null,
+    mqtt: !!(g(14) && g(14).vi), hopStart: g(15) ? PB.u32(g(15)) : null, relay: g(19) ? PB.u32(g(19)) : 0,
+    transport: g(21) ? PB.u32(g(21)) : 0, port: null, payload: null, bitfield: null };
+  if (g(4)) {
+    const d = PB.sub(u8, g(4)), dfs = PB.fields(d), dg = n => PB.get(dfs, n);
+    p.port = dg(1) ? PB.u32(dg(1)) : 0;
+    if (dg(2)) p.payload = PB.sub(d, dg(2));
+    if (dg(9)) p.bitfield = PB.u32(dg(9));
+  }
+  return p;
+}
+const LV_PRESETS = ["LONG_FAST", "LONG_SLOW", "VERY_LONG_SLOW", "MEDIUM_SLOW", "MEDIUM_FAST", "SHORT_SLOW", "SHORT_FAST", "LONG_MODERATE", "SHORT_TURBO", "LONG_TURBO"];
+const LV_KIND = { 1: "text", 3: "position", 4: "nodeinfo", 5: "routing", 66: "rangetest", 67: "telemetry", 70: "traceroute", 71: "neighborinfo", 73: "mapreport" };
+
+const live = { device: null, chTo: null, chFrom: null, conn: "off", manual: false, reconnTimer: null, hbTimer: null,
+  draining: false, again: false, myNum: null, db: new Map(), sf: null, bw: null, seen: new Set(), wake: null,
+  follow: "", pts: [], track: null, own: [], ownTrack: null, lastPos: null, lastSig: null, lowWarned: new Set(), dirty: false, first: true };
+try { live.follow = localStorage.getItem("meshcover_live_follow") || ""; } catch (e) {}
+function lvNode(n) { if (!live.db.has(n)) live.db.set(n, { long: "", short: "", role: null, lat: null, lon: null, heard: 0 }); return live.db.get(n); }
+function lvName(n) { const d = live.db.get(n); return (d && RT.nodeLabel(d.short, d.long)) || bestNames.get(n) || hexId(n); }
+function liveHasData() { return live.pts.length > 0 || live.own.length > 0; }
+function liveFollowNum() { return live.follow ? Number(live.follow) >>> 0 : null; }
+
+/* ---------- conexión ---------- */
+function liveShowConn(s) {
+  live.conn = s;
+  const on = s === "on" || s === "reconnecting";
+  $("liveConTxt").textContent = t(on ? "liveDis" : s === "connecting" ? "liveConnecting" : "liveCon");
+  $("btnLiveCon").classList.toggle("on", on);
+  $("btnLiveCon").disabled = s === "connecting";
+  $("btnLive").classList.toggle("on", on || !$("livePanel").hidden);
+  liveInfo();
+}
+async function liveConnect() {
+  if (!navigator.bluetooth) { say(t("liveNoBt"), 15000); return; }
+  live.manual = false; liveShowConn("connecting");
+  try {
+    if (!live.device) {
+      live.device = await navigator.bluetooth.requestDevice({ filters: [{ services: [BLE_SVC] }], optionalServices: [BLE_SVC] });
+      live.device.addEventListener("gattserverdisconnected", liveOnDisc);
+    }
+    await liveAttach();
+  } catch (e) {
+    liveShowConn("off");
+    if (!(e && e.name === "NotFoundError")) say(t("liveErr", e && e.message || e), 15000);   // NotFoundError: se cerró la lista sin elegir
+  }
+}
+async function liveAttach() {
+  const gatt = live.device.gatt.connected ? live.device.gatt : await live.device.gatt.connect();
+  const svc = await gatt.getPrimaryService(BLE_SVC);
+  live.chTo = await svc.getCharacteristic(BLE_TO);
+  live.chFrom = await svc.getCharacteristic(BLE_FROM);
+  const chNum = await svc.getCharacteristic(BLE_NUM);
+  await chNum.startNotifications();
+  chNum.addEventListener("characteristicvaluechanged", liveDrain);
+  liveShowConn("on");
+  // want_config_id (ToRadio campo 3): el nodo manda su ficha, la de los nodos que conoce y la configuración
+  live.cfgDone = false;
+  await live.chTo.writeValue(new Uint8Array([0x18].concat(PB.bytes((Math.random() * 0xFFFFFFFF) >>> 0))));
+  liveDrain();
+  // latido cada minuto (ToRadio.heartbeat = 7) para que el nodo no dé la conexión por muerta
+  clearInterval(live.hbTimer);
+  live.hbTimer = setInterval(() => {
+    if (live.chTo && live.device && live.device.gatt.connected) live.chTo.writeValue(new Uint8Array([0x3a, 0x00])).catch(() => {});
+  }, 60000);
+  liveWake();
+}
+function liveOnDisc() {
+  clearInterval(live.hbTimer);
+  if (live.manual) { liveShowConn("off"); return; }
+  liveShowConn("reconnecting");
+  let tries = 0;
+  const again = async () => {
+    if (live.manual) return;
+    tries++;
+    try { await liveAttach(); say(t("liveRecon")); }
+    catch (e) { if (tries < 200) live.reconnTimer = setTimeout(again, 3000); else liveShowConn("off"); }
+  };
+  live.reconnTimer = setTimeout(again, 2500);
+}
+async function liveDisconnect() {
+  live.manual = true;
+  clearTimeout(live.reconnTimer); clearInterval(live.hbTimer);
+  try { if (live.chTo && live.device.gatt.connected) await live.chTo.writeValue(new Uint8Array([0x20, 0x01])); } catch (e) {}   // ToRadio.disconnect
+  try { live.device.gatt.disconnect(); } catch (e) {}
+  liveShowConn("off");
+  if (live.wake) { live.wake.release().catch(() => {}); live.wake = null; }
+}
+// pantalla encendida mientras se sigue (si el móvil la apaga, Chrome congela la página y se corta el Bluetooth)
+async function liveWake() {
+  try { if ("wakeLock" in navigator && !live.wake && document.visibilityState === "visible") { live.wake = await navigator.wakeLock.request("screen"); live.wake.addEventListener("release", () => { live.wake = null; }); } } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (live.conn === "on") liveWake(); });
+// Lee FromRadio hasta vaciar la cola (el nodo avisa por FromNum cada vez que hay algo)
+function liveDrain() {
+  if (live.draining) { live.again = true; return; }
+  live.draining = true;
+  (async () => {
+    try {
+      for (let guard = 0; guard < 5000; guard++) {
+        const v = await live.chFrom.readValue();
+        if (!v || !v.byteLength) break;
+        try { liveFromRadio(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); } catch (e) {}
+      }
+    } catch (e) {}
+    live.draining = false;
+    if (live.again) { live.again = false; liveDrain(); }
+  })();
+}
+
+/* ---------- lo que llega del nodo ---------- */
+// FromRadio: packet=2, my_info=3 (my_node_num=1), node_info=4 (num=1, user=2, position=3, last_heard=5), config=5, config_complete_id=7
+function liveFromRadio(u8) {
+  const fs = PB.fields(u8), g = n => PB.get(fs, n);
+  if (g(3)) { const m = PB.fields(PB.sub(u8, g(3))), f = PB.get(m, 1); if (f) live.myNum = PB.u32(f) >>> 0; }
+  if (g(4)) {
+    const b = PB.sub(u8, g(4)), ni = PB.fields(b), f1 = PB.get(ni, 1);
+    if (f1) {
+      const num = PB.u32(f1) >>> 0, n = lvNode(num);
+      const fu = PB.get(ni, 2); if (fu) { const u = lvUser(PB.sub(b, fu)); if (u.long) n.long = u.long; if (u.short) n.short = u.short; if (u.role) { n.role = u.role; nodeRoles.set(num, u.role); } }
+      const fp = PB.get(ni, 3); if (fp) { const p = lvPosition(PB.sub(b, fp)); if (p.lat && p.lon) { n.lat = p.lat; n.lon = p.lon; } }
+      const fh = PB.get(ni, 5); if (fh) n.heard = PB.fx32(b, fh) * 1000;
+      liveNodesDirty();
+    }
+  }
+  if (g(5)) {   // Config.lora = 6: use_preset=1, modem_preset=2, bandwidth=3, spread_factor=4
+    const b = PB.sub(u8, g(5)), c = PB.fields(b), fl = PB.get(c, 6);
+    if (fl) {
+      const lb = PB.sub(b, fl), l = PB.fields(lb), v = n => { const f = PB.get(l, n); return f ? PB.u32(f) : 0; };
+      const pr = MODEM_PRESETS[LV_PRESETS[v(2)]], usePreset = v(1) === 1 || !v(4);
+      const sf = usePreset ? (pr ? pr.sf : null) : v(4), bw = usePreset ? (pr ? pr.bw : null) : (v(3) === 62 ? 62.5 : v(3));
+      if (sf >= 5 && sf <= 12) { live.sf = sf; live.bw = bw; }
+    }
+  }
+  if (g(7)) { live.cfgDone = true; liveNodesDirty(); liveInfo(); }
+  if (g(2)) livePacket(lvPacket(PB.sub(u8, g(2))));
+}
+function livePacket(p) {
+  if (p.from === null || p.port === null) return;   // cifrado sin descifrar
+  const now = Date.now(), n = lvNode(p.from), mine = live.myNum !== null && p.from === live.myNum;
+  let pos = null;
+  if (p.port === 4 && p.payload) { try { const u = lvUser(p.payload); if (u.long) n.long = u.long; if (u.short) n.short = u.short; if (u.role) { n.role = u.role; nodeRoles.set(p.from, u.role); } } catch (e) {} }
+  if (p.port === 3 && p.payload) {
+    try { pos = lvPosition(p.payload); } catch (e) {}
+    if (pos && (!pos.lat || !pos.lon)) pos = null;
+  }
+  // posición propia (la que el nodo pasa a la web): recorrido propio, para colocar lo recibido si te mueves con el nodo
+  if (mine) {
+    if (pos && !(pos.pb > 0 && pos.pb < 17)) liveOwnPoint(pos, now);
+    return;
+  }
+  if (p.mqtt || p.transport === 5) return;   // llegado por internet, no por radio
+  if (p.snr === null && p.rssi === null) return;
+  n.heard = now;
+  if (pos) { n.lat = pos.lat; n.lon = pos.lon; }
+  if (p.bitfield !== null) nodeMqtt.set(p.from, { ms: now, ok: (p.bitfield & 1) === 1 });
+  const key = p.from + ":" + p.id;
+  if (p.id !== null) { if (live.seen.has(key)) return; if (live.seen.size > 20000) live.seen.clear(); live.seen.add(key); }
+  const hops = p.hopStart !== null ? Math.max(0, p.hopStart - (p.hopLimit || 0)) : null;
+  // nodo oído directamente: el emisor si llegó en directo; con saltos, el del último byte del repetidor (si es único)
+  let heard = null;
+  if (hops === 0 || hops === null) heard = p.from;
+  else if (p.relay > 255) heard = p.relay >>> 0;
+  else if (p.relay > 0) { const c = [...live.db.keys()].filter(k => (k & 255) === p.relay); heard = c.length === 1 ? c[0] : null; }
+  const follow = liveFollowNum(), isFollow = follow !== null && p.from === follow;
+  if (isFollow) {
+    live.lastSig = { snr: p.snr, hops, ms: now };
+    if (pos) liveFollowPoint(pos, now);
+  }
+  // dónde se coloca: lo del nodo seguido en su posición (si es de hace menos de 2 min); lo demás en la tuya si te mueves
+  let rx = null, src = "";
+  if (isFollow && live.lastPos && now - live.lastPos.ms <= 120000) { rx = live.lastPos; src = "emisor"; }
+  else if (liveOwnMoving()) { const o = live.own[live.own.length - 1]; if (o && now - o.ms <= 120000) { rx = o; src = "nodo"; } }
+  const sp = isFollow || n.lat === null ? null : { lat: n.lat, lon: n.lon };
+  const row = { ms: now, seq: null, from: p.from, name: RT.nodeLabel(n.short, n.long),
+    senderLat: sp ? sp.lat : null, senderLon: sp ? sp.lon : null,
+    rxLat: rx ? rx.lat : null, rxLon: rx ? rx.lon : null, rxAlt: null, rxAcc: null, rxSrc: src,
+    snr: p.snr === null ? null : Math.round(p.snr * 100) / 100, rssi: p.rssi,
+    dist: rx && sp ? RT.haversineM(sp.lat, sp.lon, rx.lat, rx.lon) : null,
+    hopLimit: p.hopLimit, hops, port: null, kind: LV_KIND[p.port] || "port " + p.port, payload: "",
+    heard, heardName: heard !== null && live.db.has(heard) ? RT.nodeLabel(live.db.get(heard).short, live.db.get(heard).long) : "",
+    sf: live.sf, bw: live.bw, file: "ᛒ " + t("live"), live: true };
+  if (!fileRows) fileRows = [];
+  fileRows.push(row);
+  liveGotData();
+  liveNodesDirty();
+}
+// tramos del recorrido: se corta si pasan más de 15 min sin posición (fuera de cobertura)
+function liveSegs(list) {
+  const segs = [[]];
+  for (let i = 0; i < list.length; i++) { if (i && list[i].ms - list[i - 1].ms > 15 * 60000) segs.push([]); segs[segs.length - 1].push(list[i]); }
+  return segs.filter(s => s.length);
+}
+function liveFollowPoint(pos, now) {
+  const follow = liveFollowNum();
+  // precisión reducida (canal público o sin precisión completa): zona aproximada, no sirve para un recorrido
+  if (pos.pb > 0 && pos.pb < 24) {
+    if (!live.lowWarned.has(follow)) { live.lowWarned.add(follow); say(t("liveLowPrec", lvName(follow)), 20000); }
+    return;
+  }
+  live.lastPos = { lat: pos.lat, lon: pos.lon, alt: pos.alt, ms: now };
+  const last = live.pts[live.pts.length - 1];
+  if (last && last.lat === pos.lat && last.lon === pos.lon) { last.until = now; liveInfo(); return; }   // parado: mismo punto
+  live.pts.push({ lat: pos.lat, lon: pos.lon, ms: now, sf: live.sf });
+  if (!live.track || !fileTracks.includes(live.track)) { live.track = { name: t("liveTrackName", lvName(follow)), segs: [], live: true }; fileTracks.push(live.track); }
+  live.track.segs = liveSegs(live.pts);
+  // el mapa sigue al nodo si se sale de lo que se ve
+  if (map && live.pts.length > 1 && !map.getBounds().pad(-0.15).contains([pos.lat, pos.lon])) map.panTo([pos.lat, pos.lon]);
+  liveGotData();
+}
+function liveOwnPoint(pos, now) {
+  const last = live.own[live.own.length - 1];
+  if (last && RT.haversineM(last.lat, last.lon, pos.lat, pos.lon) < 15) { last.ms = now; return; }
+  live.own.push({ lat: pos.lat, lon: pos.lon, alt: pos.alt, ms: now, sf: live.sf });
+  // solo se dibuja si de verdad te mueves (un nodo fijo bailotea unos metros)
+  if (liveOwnMoving()) {
+    if (!live.ownTrack || !fileTracks.includes(live.ownTrack)) { live.ownTrack = { name: lvName(live.myNum), segs: [] }; fileTracks.push(live.ownTrack); }
+    live.ownTrack.segs = liveSegs(live.own);
+    liveGotData();
+  }
+}
+function liveOwnMoving() {
+  const o = live.own; if (o.length < 2) return false;
+  return o.some(q => RT.haversineM(o[0].lat, o[0].lon, q.lat, q.lon) > 300);
+}
+// primer dato en directo: como al añadir registros, se quita el mapa de cobertura y el SF pasa al de tu nodo
+function liveGotData() {
+  if (live.first) {
+    live.first = false;
+    if (commOn) { dropCommunity(); setCommBtn(false); $("ageWrap").hidden = true; }
+    if (selSf && live.sf && selSf !== live.sf) { updateSfOptions(); $("selSf").value = String(live.sf); $("selSf").dispatchEvent(new Event("change")); }
+  }
+  live.dirty = true; dirtyRender = true;
+  showView();
+}
+setInterval(() => {
+  if (!live.dirty) return;
+  live.dirty = false; mapDirty = true;
+  if (map) drawMap(false, true);   // con un popup abierto espera a que se cierre
+  liveInfo();
+}, 1500);
+// Limpiar: se borra lo recogido (la conexión sigue)
+function liveClear() {
+  live.pts = []; live.own = []; live.track = null; live.ownTrack = null; live.lastPos = null; live.lastSig = null; live.first = true;
+  live.seen.clear(); liveInfo();
+  for (const [n, d] of live.db) if (d.role) nodeRoles.set(n, d.role);
+}
+
+/* ---------- marcador del nodo seguido (lo llama drawMap) ---------- */
+function drawLive(pts, ownPts) {
+  const follow = liveFollowNum();
+  if (follow === null || !live.lastPos || exportPreviewOn()) return false;
+  const p = live.lastPos, s = live.lastSig;
+  const html = "<b>" + esc(lvName(follow)) + "</b> (" + hexId(follow) + ")<br>" +
+    t("lastPos") + ": " + RT.fmtTime(p.ms) + " (" + agoText(p.ms) + ")" +
+    (s ? "<br>" + t("lastHeard") + ": " + RT.fmtTime(s.ms) + " · SNR " + fmtN(s.snr, 1) + " dB · " + (s.hops == null ? "—" : s.hops === 0 ? t("direct") : t("nHops", s.hops)) : "");
+  L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: '<div class="livem"></div>', iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -8] }), zIndexOffset: 1000, pane: txPane() })
+    .bindTooltip(esc(live.db.get(follow) && live.db.get(follow).short || hexId(follow)), { permanent: true, direction: "right", offset: [10, 0], className: "livelbl" })
+    .bindPopup(html).addTo(mapLayer);
+  pts.push([p.lat, p.lon]); ownPts.push([p.lat, p.lon]);
+  return true;
+}
+
+/* ---------- panel ---------- */
+let liveListTimer = null;
+function liveNodesDirty() { if (!liveListTimer) liveListTimer = setTimeout(() => { liveListTimer = null; liveNodeList(); }, 1000); }
+// nodos que conoce tu nodo, los oídos más recientemente primero
+function liveNodeList() {
+  const sel = $("liveNode"), keep = live.follow;
+  const nodes = [...live.db.keys()].filter(n => n !== live.myNum).sort((a, b) => (live.db.get(b).heard || 0) - (live.db.get(a).heard || 0));
+  if (keep && !nodes.includes(Number(keep))) nodes.unshift(Number(keep));
+  const sig = lang + "|" + nodes.map(n => n + lvName(n)).join("|");
+  if (sel.dataset.sig === sig) return;
+  sel.dataset.sig = sig;
+  sel.innerHTML = '<option value="">' + esc(t("livePick")) + "</option>" +
+    nodes.map(n => '<option value="' + n + '">' + esc(lvName(n) === hexId(n) ? hexId(n) : lvName(n) + " (" + hexId(n) + ")") + "</option>").join("");
+  sel.value = keep;
+}
+function liveInfo() {
+  const el = $("liveInfo"), parts = [];
+  if (live.conn === "on") parts.push(t("liveOn", live.myNum !== null ? lvName(live.myNum) : (live.device && live.device.name) || "") + (live.cfgDone ? "" : " · " + t("liveLoading")));
+  else if (live.conn === "reconnecting") parts.push(t("liveReconn"));
+  const f = liveFollowNum();
+  if (live.conn !== "off" || live.pts.length) {
+    if (f === null) parts.push(t("liveChoose"));
+    else if (!live.lastPos) parts.push(t("liveWait", lvName(f)));
+    else {
+      const s = live.lastSig;
+      parts.push(t("liveStat", lvName(f), live.pts.length, agoText(Math.max(live.lastPos.ms, live.pts.length ? live.pts[live.pts.length - 1].until || 0 : 0))) +
+        (s && s.snr != null ? t("liveSig", fmtN(s.snr, 1), s.hops === 0 ? t("direct") : s.hops ? t("nHops", s.hops) : "") : ""));
+    }
+  }
+  el.innerHTML = parts.map(esc).join("<br>");
+  $("liveHint").hidden = live.conn === "on";
+  $("liveHint").textContent = navigator.bluetooth ? t("liveHint") : t("liveNoBt");
+}
+setInterval(() => { if (!$("livePanel").hidden) liveInfo(); }, 15000);
+// cambiar de nodo: el recorrido empieza de nuevo (el anterior se queda en el mapa hasta Limpiar)
+function liveSetFollow(v) {
+  if (v === live.follow) return;
+  live.follow = v;
+  try { localStorage.setItem("meshcover_live_follow", v); } catch (e) {}
+  live.pts = []; live.track = null; live.lastPos = null; live.lastSig = null;
+  live.dirty = true; liveInfo();
+}
+function liveGpx() {
+  const f = liveFollowNum();
+  if (live.pts.length < 1) { say(t("liveNoPts")); return; }
+  const name = lvName(f), iso = ms => new Date(ms).toISOString();
+  const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="MeshCover" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>' + xmlEsc(name) + "</name>\n" +
+    liveSegs(live.pts).map(sg => "<trkseg>\n" + sg.map(q => '<trkpt lat="' + q.lat.toFixed(7) + '" lon="' + q.lon.toFixed(7) + '"><time>' + iso(q.ms) + "</time></trkpt>").join("\n") + "\n</trkseg>").join("\n") +
+    "\n</trk>\n</gpx>\n";
+  const d = new Date(), p2 = n => String(n).padStart(2, "0");
+  const safe = (live.db.get(f) && live.db.get(f).short || hexId(f).slice(1)).replace(/[^\w-]+/g, "_");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" }));
+  a.download = "meshcover_" + safe + "_" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "_" + p2(d.getHours()) + p2(d.getMinutes()) + ".gpx";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function liveOpen(open) {
+  $("livePanel").hidden = !open;
+  $("btnLive").classList.toggle("on", open || live.conn !== "off");
+  $("btnLive").setAttribute("aria-pressed", open);
+  if (open) { liveNodeList(); liveInfo(); }
+}
+$("btnLive").addEventListener("click", () => liveOpen($("livePanel").hidden));
+$("btnLiveClose").addEventListener("click", () => liveOpen(false));
+$("btnLiveCon").addEventListener("click", () => { if (live.conn === "on" || live.conn === "reconnecting") liveDisconnect(); else if (live.conn === "off") liveConnect(); });
+$("liveNode").addEventListener("change", e => liveSetFollow(e.target.value));
+$("btnLiveGpx").addEventListener("click", liveGpx);
+$("selLang").addEventListener("change", () => { liveShowConn(live.conn); if (!$("livePanel").hidden) liveNodeList(); });
 </script>
 </body>
 </html>
