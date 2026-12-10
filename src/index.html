@@ -216,10 +216,12 @@
   #livePanel { position:relative; }
   #livePanel .expbtns { padding-right:37px; }
   #btnLiveClose { position:absolute; top:8px; right:8px; width:29px; padding:0; justify-content:center; }
-  #btnLiveCon, #btnLiveGpx { min-width:180px; justify-content:center; white-space:nowrap; }
+  /* los tres del panel, del mismo ancho que los demás botones (160 px) */
+  #livePanel .expbtns #btnLiveCon, #livePanel .expbtns #btnLiveGpx { width:160px; min-width:160px; justify-content:center; white-space:nowrap; }
+  #livePanel .combo.livecombo { flex:0 0 160px; width:160px; }
+  .combo.livecombo .ficon { font-size:15px; }
   #btnLiveCon.on, #btnLive.on { background:#2f7df6; color:#fff; box-shadow:inset 0 2px 4px #0008; }
   #livePanel .expbtns > * { flex-shrink:0; }
-  #liveNode { height:29px; width:260px; min-width:0; max-width:100%; flex:0 1 260px; font-size:16px; background:#1a2029; color:#e6e9ee; border:1px solid #3a4150; border-radius:6px; padding:0 8px; }
   #liveInfo { margin-top:8px; color:#e6e9ee; }
   #liveInfo:empty { display:none; }
   #liveHint { margin-top:6px; color:#9aa4b2; font-size:14px; }
@@ -344,7 +346,7 @@
     <div id="expUpMsg" hidden></div>
   </div>
   <div id="livePanel" class="exppanel" hidden>
-    <div class="expbtns"><button id="btnLiveCon">ᛒ <span id="liveConTxt" data-i18n="liveCon">Connect node</span></button><select id="liveNode" data-i18n-aria="livePick"><option value="" data-i18n="livePick">Node to follow…</option></select><button id="btnLiveGpx" class="sec">💾 <span data-i18n="liveGpx">Save track (GPX)</span></button><button id="btnLiveClose" class="sec" data-i18n-aria="close">✕</button></div>
+    <div class="expbtns"><button id="btnLiveCon">ᛒ <span id="liveConTxt" data-i18n="liveCon">Connect node</span></button><span class="combo livecombo"><span class="ficon" aria-hidden="true">📡</span><input id="liveSearch" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="liveList" data-i18n-aria="livePick"><span class="caret"><svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span><div id="liveList" class="combo-list" role="listbox" hidden></div></span><button id="btnLiveGpx" class="sec">💾 <span data-i18n="liveGpx">Save GPX</span></button><button id="btnLiveClose" class="sec" data-i18n-aria="close">✕</button></div>
     <div id="liveInfo"></div>
     <div id="liveHint" data-i18n="liveHint"></div>
   </div>
@@ -719,7 +721,7 @@ const I18N = {
     restore: "Restore", maximize: "Maximize map", myLoc: "Go to my location", myLocErr: "Could not get your location (check the browser location permission).",
     directPl: "direct", lastPos: "Last position", lastHeard: "Last heard", relayedWord: "relayed", maxDist: "Max distance",
     live: "Live", liveTitle: "Connect your node over Bluetooth and watch another node's route live on the map",
-    liveCon: "Connect node", liveDis: "Disconnect", liveConnecting: "Connecting…", livePick: "Node to follow…", liveGpx: "Save track (GPX)",
+    liveCon: "Connect node", liveDis: "Disconnect", liveConnecting: "Connecting…", livePick: "Node to follow…", liveGpx: "Save GPX",
     liveHint: "Close the Meshtastic app first: the node accepts only one Bluetooth connection. Keep this tab open and the screen on. On Windows, pair the node in Settings › Bluetooth first.",
     liveNoBt: "This browser has no Web Bluetooth. Use Chrome or Edge on a computer or on Android (it does not work on iPhone).",
     liveOn: d => "ᛒ Connected to " + d, liveReconn: "ᛒ Connection lost: reconnecting…", liveLoading: "loading nodes…",
@@ -802,7 +804,7 @@ const I18N = {
     restore: "Volver", maximize: "Maximizar mapa", myLoc: "Ir a mi ubicación", myLocErr: "No se pudo obtener tu ubicación (revisa el permiso de ubicación del navegador).",
     directPl: "directos", lastPos: "Última posición", lastHeard: "Último paquete", relayedWord: "con saltos", maxDist: "Distancia máxima",
     live: "En directo", liveTitle: "Conecta tu nodo por Bluetooth y mira en el mapa, en directo, la ruta de otro nodo",
-    liveCon: "Conectar nodo", liveDis: "Desconectar", liveConnecting: "Conectando…", livePick: "Nodo a seguir…", liveGpx: "Guardar recorrido (GPX)",
+    liveCon: "Conectar nodo", liveDis: "Desconectar", liveConnecting: "Conectando…", livePick: "Nodo a seguir…", liveGpx: "Guardar GPX",
     liveHint: "Cierra antes la app Meshtastic: el nodo solo admite una conexión Bluetooth. Deja esta pestaña abierta y la pantalla encendida. En Windows, empareja antes el nodo en Configuración › Bluetooth.",
     liveNoBt: "Este navegador no tiene Bluetooth web. Usa Chrome o Edge en un ordenador o en Android (en iPhone no funciona).",
     liveOn: d => "ᛒ Conectado a " + d, liveReconn: "ᛒ Se perdió la conexión: reconectando…", liveLoading: "cargando nodos…",
@@ -3189,18 +3191,45 @@ function drawLive(pts, ownPts) {
 /* ---------- panel ---------- */
 let liveListTimer = null;
 function liveNodesDirty() { if (!liveListTimer) liveListTimer = setTimeout(() => { liveListTimer = null; liveNodeList(); }, 1000); }
-// nodos que conoce tu nodo, los oídos más recientemente primero
-function liveNodeList() {
-  const sel = $("liveNode"), keep = live.follow;
+// nodos que conoce tu nodo, los oídos más recientemente primero; buscador como el de Nodos
+let liveAct = -1;
+function liveNodes() {
   const nodes = [...live.db.keys()].filter(n => n !== live.myNum).sort((a, b) => (live.db.get(b).heard || 0) - (live.db.get(a).heard || 0));
-  if (keep && !nodes.includes(Number(keep))) nodes.unshift(Number(keep));
-  const sig = lang + "|" + nodes.map(n => n + lvName(n)).join("|");
-  if (sel.dataset.sig === sig) return;
-  sel.dataset.sig = sig;
-  sel.innerHTML = '<option value="">' + esc(t("livePick")) + "</option>" +
-    nodes.map(n => '<option value="' + n + '">' + esc(lvName(n) === hexId(n) ? hexId(n) : lvName(n) + " (" + hexId(n) + ")") + "</option>").join("");
-  sel.value = keep;
+  const keep = liveFollowNum(); if (keep !== null && !nodes.includes(keep)) nodes.unshift(keep);
+  return nodes;
 }
+function liveLabel(n) { return lvName(n) === hexId(n) ? hexId(n) : lvName(n) + " (" + hexId(n) + ")"; }
+function liveNodeList() {
+  const i = $("liveSearch"), f = liveFollowNum();
+  i.placeholder = t("livePick");
+  i.classList.toggle("chosen", f !== null);
+  if (document.activeElement !== i) { i.value = f !== null ? lvName(f) : ""; i.title = f !== null ? liveLabel(f) : ""; }
+  if (!$("liveList").hidden) liveDraw(i.value === (f !== null ? lvName(f) : "") ? "" : i.value);
+}
+function liveItems() { return [...$("liveList").querySelectorAll(".ci")]; }
+function liveDraw(q) {
+  const fq = fold(q.trim()), f = liveFollowNum();
+  const its = liveNodes().filter(n => !fq || fold(liveLabel(n)).includes(fq));
+  $("liveList").innerHTML = its.map(n => '<div class="ci top' + (n === f ? " sel" : "") + '" role="option" data-v="' + n + '">' + esc(liveLabel(n)) + "</div>").join("") ||
+    '<div class="none">' + esc(t("noMatch")) + "</div>";
+  liveAct = fq ? 0 : -1; liveMark();
+}
+function liveMark() {
+  const l = $("liveList");
+  liveItems().forEach((e, i) => { e.classList.toggle("act", i === liveAct);
+    if (i === liveAct) { if (e.offsetTop < l.scrollTop) l.scrollTop = e.offsetTop; else if (e.offsetTop + e.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = e.offsetTop + e.offsetHeight - l.clientHeight; } });
+}
+function liveOpenList() {
+  const i = $("liveSearch"), l = $("liveList");
+  i.value = ""; i.placeholder = t("nodeSearch") + "…"; liveDraw("");
+  const vw = document.documentElement.clientWidth, x = i.getBoundingClientRect().left;
+  l.style.width = "max-content"; l.style.minWidth = i.offsetWidth + "px"; l.style.maxWidth = (vw - 32) + "px"; l.style.left = "0px";
+  l.hidden = false; i.setAttribute("aria-expanded", "true");
+  l.style.left = Math.min(0, vw - 16 - x - l.offsetWidth) + "px";
+  const sel = l.querySelector(".ci.sel"); if (sel) l.scrollTop = sel.offsetTop;
+}
+function liveCloseList() { $("liveList").hidden = true; $("liveSearch").setAttribute("aria-expanded", "false"); liveNodeList(); }
+function livePick(v) { liveSetFollow(v); $("liveSearch").blur(); liveCloseList(); }
 function liveInfo() {
   const el = $("liveInfo"), parts = [];
   if (live.conn === "on") parts.push(t("liveOn", live.myNum !== null ? lvName(live.myNum) : (live.device && live.device.name) || "") + (live.cfgDone ? "" : " · " + t("liveLoading")));
@@ -3252,7 +3281,19 @@ function liveOpen(open) {
 $("btnLive").addEventListener("click", () => liveOpen($("livePanel").hidden));
 $("btnLiveClose").addEventListener("click", () => liveOpen(false));
 $("btnLiveCon").addEventListener("click", () => { if (live.conn === "on" || live.conn === "reconnecting") liveDisconnect(); else if (live.conn === "off") liveConnect(); });
-$("liveNode").addEventListener("change", e => liveSetFollow(e.target.value));
+$("liveSearch").addEventListener("focus", liveOpenList);
+$("liveSearch").addEventListener("click", () => { if ($("liveList").hidden) liveOpenList(); });
+$("liveSearch").addEventListener("input", e => { $("liveList").hidden = false; liveDraw(e.target.value); });
+$("liveSearch").addEventListener("keydown", e => {
+  const its = liveItems();
+  if (e.key === "ArrowDown") { e.preventDefault(); if ($("liveList").hidden) liveOpenList(); liveAct = Math.min(its.length - 1, liveAct + 1); liveMark(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); liveAct = Math.max(0, liveAct - 1); liveMark(); }
+  else if (e.key === "Enter") { e.preventDefault(); const it = its[liveAct] || (its.length === 1 ? its[0] : null); if (it) livePick(it.dataset.v); }
+  else if (e.key === "Escape") { liveCloseList(); e.target.blur(); }
+});
+$("liveSearch").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("liveSearch")) liveCloseList(); }, 150));
+$("liveList").addEventListener("mousedown", e => e.preventDefault());
+$("liveList").addEventListener("click", e => { const it = e.target.closest(".ci"); if (it) livePick(it.dataset.v); });
 $("btnLiveGpx").addEventListener("click", liveGpx);
 $("selLang").addEventListener("change", () => { liveShowConn(live.conn); if (!$("livePanel").hidden) liveNodeList(); });
 </script>
