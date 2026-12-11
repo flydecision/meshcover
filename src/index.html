@@ -2113,7 +2113,12 @@ function debugTxtToRows(text) {
       if (rq && rq !== "0" && er && rt) routed.push({ id: rq, err: er, ms: rt * 1000 });
     }
     const t = Number(kv("rx_time", s)); if (!t) continue;
-    const ms = t * 1000, tr = kv("transport_mechanism", s);
+    const ms = t * 1000;
+    let tr = kv("transport_mechanism", s);
+    // Algunas versiones de la app (o del firmware) marcan TODOS los paquetes como TRANSPORT_INTERNAL.
+    // Un paquete de otro nodo que trae RSSI se oyó por radio aunque diga INTERNAL
+    const rssi0 = Number(kv("rx_rssi", s));
+    if (tr !== "TRANSPORT_LORA" && rssi0 && kv("via_mqtt", s) !== "true" && from !== myNum) tr = "TRANSPORT_LORA";
     const pm = b.match(/latitude_i=(-?\d+), longitude_i=(-?\d+)/);
     const pos = pm && !(pm[1] === "0" && pm[2] === "0") ? { lat: Number(pm[1]) / 1e7, lon: Number(pm[2]) / 1e7 } : null;
     const alt = pos ? Number(kv("altitude", b.slice(b.indexOf("Position{")))) : NaN;
