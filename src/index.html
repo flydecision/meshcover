@@ -733,7 +733,9 @@ const I18N = {
     liveSig: (snr, h) => " · SNR " + snr + " dB" + (h ? " (" + h + ")" : ""),
     liveLowPrec: n => "The positions of " + n + " arrive with low precision (approximate area). Send them on your private channel with precision at maximum.",
     liveNoPts: "There is no track to save yet.", liveErr: m => "Could not connect: " + m, liveRecon: "Reconnected ✓",
-    lgLive: "Followed node", liveAgo: x => "heard " + x + " ago", liveTrackName: n => "Live: " + n
+    lgLive: "Followed node", liveAgo: x => "heard " + x + " ago",
+    livePtTime: "Date and time", livePtAlt: "Altitude", livePtSpd: "Speed", livePtTrk: "Heading", livePtSats: "Satellites", livePtPdop: "GPS precision (PDOP)",
+    liveDirs: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], liveTrackName: n => "Live: " + n
   },
   es: {
     appTitle: "MeshCover", tagline: "Cobertura Meshtastic (no oficial)", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
@@ -816,7 +818,9 @@ const I18N = {
     liveSig: (snr, h) => " · SNR " + snr + " dB" + (h ? " (" + h + ")" : ""),
     liveLowPrec: n => "Las posiciones de " + n + " llegan con poca precisión (zona aproximada). Que las mande por vuestro canal privado con la precisión al máximo.",
     liveNoPts: "Aún no hay recorrido que guardar.", liveErr: m => "No se pudo conectar: " + m, liveRecon: "Reconectado ✓",
-    lgLive: "Nodo seguido", liveAgo: x => "oído hace " + x, liveTrackName: n => "En directo: " + n
+    lgLive: "Nodo seguido", liveAgo: x => "oído hace " + x,
+    livePtTime: "Fecha y hora", livePtAlt: "Altitud", livePtSpd: "Velocidad", livePtTrk: "Rumbo", livePtSats: "Satélites", livePtPdop: "Precisión GPS (PDOP)",
+    liveDirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"], liveTrackName: n => "En directo: " + n
   }
 };
 let lang = "es";   // español por defecto; el selector guarda la elección
@@ -1932,7 +1936,7 @@ function drawMap(fit, fromZoom) {
     // ᛒ en directo: cada posición recibida del nodo seguido, como punto negro sobre la línea
     if (tr.live) for (const p of tr.pts)
       L.circleMarker([p.lat, p.lon], { radius: 4, color: "#fff", weight: 1, fillColor: "#000", fillOpacity: 1 })
-        .bindPopup("<b>" + esc(tr.name) + "</b><br>" + RT.fmtDate(p.ms) + " " + RT.fmtTime(p.ms)).addTo(mapLayer);
+        .bindPopup(livePointPopup(tr.name, p)).addTo(mapLayer);
     for (const p of tr.pts) { pts.push([p.lat, p.lon]); ownPts.push([p.lat, p.lon]); }
   }
 
@@ -2919,6 +2923,13 @@ function lvPosition(u8) {
   if (g(2)) o.lon = PB.sfx32(u8, g(2)) * 1e-7;
   if (g(3)) o.alt = PB.s32(g(3));
   if (g(23)) o.pb = PB.u32(g(23));
+  // datos extra (si el nodo los manda según sus «position flags»): PDOP=11 (centésimas), ground_speed=15 (m/s),
+  // ground_track=16 (1e-5 grados), sats_in_view=19. Un 0 no viaja: velocidad ausente con rumbo o satélites = parado
+  o.pdop = g(11) ? PB.u32(g(11)) / 100 : null;
+  o.spd = g(15) ? PB.u32(g(15)) : null;
+  o.trk = g(16) ? PB.u32(g(16)) / 1e5 : null;
+  o.sats = g(19) ? PB.u32(g(19)) : null;
+  if (o.spd === null && (o.trk !== null || o.sats !== null)) o.spd = 0;
   return o;
 }
 // User: long_name=2, short_name=3, role=7
@@ -3098,7 +3109,7 @@ function livePacket(p) {
   else if (p.relay > 0) { const c = [...live.db.keys()].filter(k => (k & 255) === p.relay); heard = c.length === 1 ? c[0] : null; }
   const follow = liveFollowNum(), isFollow = follow !== null && p.from === follow;
   if (isFollow) {
-    live.lastSig = { snr: p.snr, hops, ms: now };
+    live.lastSig = { snr: p.snr, rssi: p.rssi, hops, ms: now };
     if (pos) liveFollowPoint(pos, now);
   }
   // dónde se coloca: lo del nodo seguido en su posición (si es de hace menos de 2 min); lo demás en la tuya si te mueves
@@ -3120,6 +3131,20 @@ function livePacket(p) {
   liveNodesDirty();
 }
 // tramos del recorrido: se corta si pasan más de 15 min sin posición (fuera de cobertura)
+// Ventana de cada punto del recorrido en directo: hora, datos de la posición y cómo se recibió
+function livePointPopup(name, p) {
+  const i = p.info || {}, v = (x, f) => x == null || isNaN(x) ? "-" : f(x);
+  const dirs = t("liveDirs");
+  return popList("📍 " + esc(name), [
+    t("livePtTime") + ": " + RT.fmtDate(p.ms) + " " + RT.fmtTime(p.ms),
+    t("livePtAlt") + ": " + v(i.alt, x => x + " m"),
+    t("livePtSpd") + ": " + v(i.spd, x => Math.round(x * 3.6) + " km/h"),
+    t("livePtTrk") + ": " + v(i.trk, x => Math.round(x) % 360 + "° (" + dirs[Math.round(x / 45) % 8] + ")"),
+    t("livePtSats") + ": " + v(i.sats, x => x),
+    t("livePtPdop") + ": " + v(i.pdop || null, x => x.toFixed(1)),
+    "SNR: " + v(i.snr, x => fmtN(x, 1) + " dB") + " · RSSI: " + v(i.rssi, x => x + " dBm"),
+    t("hops") + ": " + v(i.hops, x => x === 0 ? t("direct") : t("nHops", x))]);
+}
 function liveSegs(list) {
   const segs = [[]];
   for (let i = 0; i < list.length; i++) { if (i && list[i].ms - list[i - 1].ms > 15 * 60000) segs.push([]); segs[segs.length - 1].push(list[i]); }
@@ -3135,7 +3160,9 @@ function liveFollowPoint(pos, now) {
   live.lastPos = { lat: pos.lat, lon: pos.lon, alt: pos.alt, ms: now };
   const last = live.pts[live.pts.length - 1];
   if (last && last.lat === pos.lat && last.lon === pos.lon) { last.until = now; liveInfo(); return; }   // parado: mismo punto
-  live.pts.push({ lat: pos.lat, lon: pos.lon, ms: now, sf: live.sf });
+  const sg = live.lastSig;
+  live.pts.push({ lat: pos.lat, lon: pos.lon, ms: now, sf: live.sf,
+    info: { alt: pos.alt, spd: pos.spd, trk: pos.trk, sats: pos.sats, pdop: pos.pdop, snr: sg ? sg.snr : null, rssi: sg ? sg.rssi : null, hops: sg ? sg.hops : null } });
   if (!live.track || !fileTracks.includes(live.track)) { live.track = { name: t("liveTrackName", lvName(follow)), segs: [], live: true }; fileTracks.push(live.track); }
   live.track.segs = liveSegs(live.pts);
   // el mapa sigue al nodo si se sale de lo que se ve
@@ -3287,7 +3314,8 @@ function liveGpx() {
   if (live.pts.length < 1) { say(t("liveNoPts")); return; }
   const name = lvName(f), iso = ms => new Date(ms).toISOString();
   const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="MeshCover" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>' + xmlEsc(name) + "</name>\n" +
-    liveSegs(live.pts).map(sg => "<trkseg>\n" + sg.map(q => '<trkpt lat="' + q.lat.toFixed(7) + '" lon="' + q.lon.toFixed(7) + '"><time>' + iso(q.ms) + "</time></trkpt>").join("\n") + "\n</trkseg>").join("\n") +
+    liveSegs(live.pts).map(sg => "<trkseg>\n" + sg.map(q => '<trkpt lat="' + q.lat.toFixed(7) + '" lon="' + q.lon.toFixed(7) + '">' + (q.info && q.info.alt != null ? "<ele>" + q.info.alt + "</ele>" : "") +
+      "<time>" + iso(q.ms) + "</time>" + (q.info && q.info.sats != null ? "<sat>" + q.info.sats + "</sat>" : "") + (q.info && q.info.pdop ? "<pdop>" + q.info.pdop + "</pdop>" : "") + "</trkpt>").join("\n") + "\n</trkseg>").join("\n") +
     "\n</trk>\n</gpx>\n";
   const d = new Date(), p2 = n => String(n).padStart(2, "0");
   const safe = (live.db.get(f) && live.db.get(f).short || hexId(f).slice(1)).replace(/[^\w-]+/g, "_");
