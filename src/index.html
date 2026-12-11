@@ -220,6 +220,9 @@
   #livePanel .expbtns #btnLiveCon, #livePanel .expbtns #btnLiveGpx { width:160px; min-width:160px; justify-content:center; white-space:nowrap; }
   #livePanel .combo.livecombo { flex:0 0 160px; width:160px; }
   .combo.livecombo .ficon { font-size:15px; }
+  #liveList .ago { color:#9aa4b2; font-size:14px; white-space:nowrap; }
+  #liveList .ci.old { color:#7d8794; }
+  #liveList .ci.old .ago { color:#6b7480; }
   #btnLiveCon.on, #btnLive.on { background:#2f7df6; color:#fff; box-shadow:inset 0 2px 4px #0008; }
   #livePanel .expbtns > * { flex-shrink:0; }
   #liveInfo { margin-top:8px; color:#e6e9ee; }
@@ -730,7 +733,7 @@ const I18N = {
     liveSig: (snr, h) => " · SNR " + snr + " dB" + (h ? " (" + h + ")" : ""),
     liveLowPrec: n => "The positions of " + n + " arrive with low precision (approximate area). Send them on your private channel with precision at maximum.",
     liveNoPts: "There is no track to save yet.", liveErr: m => "Could not connect: " + m, liveRecon: "Reconnected ✓",
-    lgLive: "Followed node", liveTrackName: n => "Live: " + n
+    lgLive: "Followed node", liveAgo: x => "heard " + x + " ago", liveTrackName: n => "Live: " + n
   },
   es: {
     appTitle: "MeshCover", tagline: "Cobertura Meshtastic (no oficial)", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
@@ -813,7 +816,7 @@ const I18N = {
     liveSig: (snr, h) => " · SNR " + snr + " dB" + (h ? " (" + h + ")" : ""),
     liveLowPrec: n => "Las posiciones de " + n + " llegan con poca precisión (zona aproximada). Que las mande por vuestro canal privado con la precisión al máximo.",
     liveNoPts: "Aún no hay recorrido que guardar.", liveErr: m => "No se pudo conectar: " + m, liveRecon: "Reconectado ✓",
-    lgLive: "Nodo seguido", liveTrackName: n => "En directo: " + n
+    lgLive: "Nodo seguido", liveAgo: x => "oído hace " + x, liveTrackName: n => "En directo: " + n
   }
 };
 let lang = "es";   // español por defecto; el selector guarda la elección
@@ -3050,7 +3053,7 @@ function liveFromRadio(u8) {
       const num = PB.u32(f1) >>> 0, n = lvNode(num);
       const fu = PB.get(ni, 2); if (fu) { const u = lvUser(PB.sub(b, fu)); if (u.long) n.long = u.long; if (u.short) n.short = u.short; if (u.role) { n.role = u.role; nodeRoles.set(num, u.role); } }
       const fp = PB.get(ni, 3); if (fp) { const p = lvPosition(PB.sub(b, fp)); if (p.lat && p.lon) { n.lat = p.lat; n.lon = p.lon; } }
-      const fh = PB.get(ni, 5); if (fh) n.heard = PB.fx32(b, fh) * 1000;
+      const fh = PB.get(ni, 5); if (fh) n.heardNode = PB.fx32(b, fh) * 1000;
       liveNodesDirty();
     }
   }
@@ -3198,9 +3201,23 @@ function liveNodesDirty() { if (!liveListTimer) liveListTimer = setTimeout(() =>
 // nodos que conoce tu nodo, los oídos más recientemente primero; buscador como el de Nodos
 let liveAct = -1;
 function liveNodes() {
-  const nodes = [...live.db.keys()].filter(n => n !== live.myNum).sort((a, b) => (live.db.get(b).heard || 0) - (live.db.get(a).heard || 0));
+  const nodes = [...live.db.keys()].filter(n => n !== live.myNum).sort((a, b) => liveHeard(b) - liveHeard(a));
   const keep = liveFollowNum(); if (keep !== null && !nodes.includes(keep)) nodes.unshift(keep);
   return nodes;
+}
+// Último oído: lo recibido en esta conexión o, si no, la hora que guarda tu nodo. Si el reloj del nodo va mal
+// (sin GPS ni hora), todas sus horas van atrasadas o adelantadas igual: se corrigen con la del nodo oído más reciente
+function liveHeard(n) {
+  const d = live.db.get(n); if (!d) return 0;
+  if (d.heard) return d.heard;
+  if (!d.heardNode) return 0;
+  let newest = 0; for (const x of live.db.values()) if (x.heardNode > newest) newest = x.heardNode;
+  const skew = Math.abs(Date.now() - newest) > 3600000 ? Date.now() - newest : 0;
+  return Math.min(Date.now(), d.heardNode + skew);
+}
+function liveAgo(ms) {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  return t("liveAgo", m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d");
 }
 function liveLabel(n) { return lvName(n) === hexId(n) ? hexId(n) : lvName(n) + " (" + hexId(n) + ")"; }
 function liveNodeList() {
@@ -3214,7 +3231,11 @@ function liveItems() { return [...$("liveList").querySelectorAll(".ci")]; }
 function liveDraw(q) {
   const fq = fold(q.trim()), f = liveFollowNum();
   const its = liveNodes().filter(n => !fq || fold(liveLabel(n)).includes(fq));
-  $("liveList").innerHTML = its.map(n => '<div class="ci top' + (n === f ? " sel" : "") + '" role="option" data-v="' + n + '">' + esc(liveLabel(n)) + "</div>").join("") ||
+  // cuándo se oyó cada nodo; los que no se oyen desde hace más de un día, en gris (p. ej. el id viejo de un nodo al que le cambió)
+  const now = Date.now();
+  $("liveList").innerHTML = its.map(n => { const h = liveHeard(n), old = !h || now - h > 86400000;
+    return '<div class="ci top' + (n === f ? " sel" : "") + (old ? " old" : "") + '" role="option" data-v="' + n + '">' + esc(liveLabel(n)) +
+      (h ? ' <span class="ago">· ' + esc(liveAgo(h)) + "</span>" : "") + "</div>"; }).join("") ||
     '<div class="none">' + esc(t("noMatch")) + "</div>";
   liveAct = fq ? 0 : -1; liveMark();
 }
