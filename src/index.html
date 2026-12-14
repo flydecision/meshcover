@@ -220,6 +220,7 @@
   #livePanel .expbtns #btnLiveCon, #livePanel .expbtns #btnLiveGpx { width:160px; min-width:160px; justify-content:center; white-space:nowrap; }
   #livePanel .combo.livecombo { flex:0 0 160px; width:160px; }
   .combo.livecombo .ficon { font-size:15px; }
+  #tbl .req { color:#e6b31e; font-size:14px; white-space:nowrap; }
   #liveList .ago { color:#9aa4b2; font-size:14px; white-space:nowrap; }
   #liveList .ci.old { color:#7d8794; }
   #liveList .ci.old .ago { color:#6b7480; }
@@ -735,7 +736,8 @@ const I18N = {
     liveNoPts: "There is no track to save yet.", liveErr: m => "Could not connect: " + m, liveRecon: "Reconnected ✓",
     lgLive: "Followed node", liveAgo: x => "heard " + x + " ago",
     livePtTime: "Date and time", livePtAlt: "Altitude", livePtSpd: "Speed", livePtTrk: "Heading", livePtSats: "Satellites", livePtPdop: "GPS precision (PDOP)",
-    liveDirs: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], liveTrackName: n => "Live: " + n
+    liveDirs: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+    reqSend: "Sent", reqAuto: "automatic", reqAll: "everyone", reqReply: n => "↩ reply to a request from " + n, reqAsk: n => "❓ asks " + n + " to reply", liveTrackName: n => "Live: " + n
   },
   es: {
     appTitle: "MeshCover", tagline: "Cobertura Meshtastic (no oficial)", reload: "Recargar la página", help: "Ayuda", close: "Cerrar", open: "Añadir registros", clear: "Limpiar", ok: "Aceptar", seeRx: "Ver ⬇️ Rx", seeTx: "Ver ⬆️ Tx", noTxData: "Tus registros no tienen mensajes enviados. Para medir la transmisión, manda de vez en cuando un mensaje corto a tu canal privado durante el recorrido.", noTxPos: "Tus mensajes enviados no tienen posición. Abre también el GPX del recorrido.",
@@ -820,7 +822,8 @@ const I18N = {
     liveNoPts: "Aún no hay recorrido que guardar.", liveErr: m => "No se pudo conectar: " + m, liveRecon: "Reconectado ✓",
     lgLive: "Nodo seguido", liveAgo: x => "oído hace " + x,
     livePtTime: "Fecha y hora", livePtAlt: "Altitud", livePtSpd: "Velocidad", livePtTrk: "Rumbo", livePtSats: "Satélites", livePtPdop: "Precisión GPS (PDOP)",
-    liveDirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"], liveTrackName: n => "En directo: " + n
+    liveDirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+    reqSend: "Envío", reqAuto: "automático", reqAll: "todos", reqReply: n => "↩ respuesta a una petición de " + n, reqAsk: n => "❓ pide respuesta a " + n, liveTrackName: n => "En directo: " + n
   }
 };
 let lang = "es";   // español por defecto; el selector guarda la elección
@@ -969,6 +972,14 @@ function drawLegendScale(sfs, sq = true) {
       '<span class="lgsf">(' + sfs.map(sf => esc(t("sfLimitTxt", sf, minus(sfLimit(sf))))).join(", ") + ")</span>"
     : '<span>' + esc(t("lgSnr")) + "</span>" + sw(SIG_COLORS[2]) + "≥ 0 dB</span>" + sw(SIG_COLORS[1]) + "−10" + to + "0 dB</span>" + sw(SIG_COLORS[0]) + "&lt; −10 dB</span>";
 }
+// Paquetes que no son envíos automáticos: respuesta a una petición (request_id) o petición que pide respuesta
+// (want_response). reqTo: a quién va dirigido (quien pidió, en una respuesta); null si va a todos
+function reqInfo(reply, asks, to) { const tn = to === 0xffffffff || to === 0 ? null : to >>> 0; return { reply, asks: asks && !reply, reqTo: tn }; }
+function reqText(r) {
+  if (!r || (!r.reply && !r.asks)) return "";
+  const who = r.reqTo == null ? t("reqAll") : (bestNames.get(r.reqTo) || (typeof lvName === "function" ? lvName(r.reqTo) : hexId(r.reqTo)));
+  return t(r.reply ? "reqReply" : "reqAsk", who);
+}
 function fmtDist(d) { return d == null || isNaN(d) ? "—" : (d >= 1000 ? (d / 1000).toFixed(2) + " km" : Math.round(d) + " m"); }
 let bestNames = new Map();   // nodo → mejor nombre conocido (para tabla y popups)
 function nodeName(r) { return (r.from != null && bestNames.get(r.from)) || r.name || (r.from != null ? hexId(r.from) : ""); }
@@ -1112,7 +1123,7 @@ function render() {
   const view = sortRows(timed).slice(0, 100);
   for (const th of document.querySelectorAll("#tbl th[data-k]")) th.className = th.dataset.k === tblSort.k ? (tblSort.dir > 0 ? "sort asc" : "sort desc") : "sort";
   tb.innerHTML = view.map(r => "<tr><td class=\"tl\">" + fmtFecha(r.ms).slice(0, 5) + " " + RT.fmtTime(r.ms) + "</td><td class=\"tl nodo\" title=\"" + esc(nodeName(r) || "") + "\">" +
-    esc(nodeName(r) || "—") + "</td><td class=\"tl\"><b>" + esc(r.seq != null ? "seq " + r.seq : (r.kind || "—")) + "</b></td><td>" +
+    esc(nodeName(r) || "—") + "</td><td class=\"tl\"><b>" + esc(r.seq != null ? "seq " + r.seq : (r.kind || "—")) + "</b>" + (reqText(r) ? ' <span class="req">' + esc(reqText(r)) + "</span>" : "") + "</td><td>" +
     (r.snr === null ? "—" : r.snr.toFixed(1)) + "</td><td>" + (r.rssi === null ? "—" : r.rssi) + "</td><td>" +
     (r.dist == null || isNaN(r.dist) ? "—" : (r.dist / 1000).toFixed(2) + " km") + "</td><td>" + (r.hops ?? "—") + "</td></tr>").join("");
   syncTopScroll();
@@ -2142,7 +2153,9 @@ function debugTxtToRows(text) {
       if (!senderTrack.has(from)) senderTrack.set(from, []);
       senderTrack.get(from).push({ ms, lat: pos.lat, lon: pos.lon, alt: null, at });
     }
-    pkts.push({ ms, from, pos, port, hops: (!isNaN(hs) && !isNaN(hl) && hs >= hl) ? hs - hl : null, hopLimit: isNaN(hl) ? null : hl,
+    const toM = s.match(/\bto=-?\d+ \(!([0-9a-f]{8})\)/), rq = kv("request_id", b);
+    const req = reqInfo(!!rq && rq !== "0", kv("want_response", b) === "true", toM ? hexNum(toM[1]) : 0xffffffff);
+    pkts.push({ ms, from, pos, port, req, hops: (!isNaN(hs) && !isNaN(hl) && hs >= hl) ? hs - hl : null, hopLimit: isNaN(hl) ? null : hl,
                 snr: snr === null ? null : Number(snr), rssi: rssi === null ? null : Number(rssi), relay, at });
   }
   if (!pkts.length) throw new Error(t("errNoPkts"));
@@ -2227,7 +2240,7 @@ function debugTxtToRows(text) {
       rxSrc, snr: p.snr, rssi: p.rssi,
       dist: (rx && sp) ? RT.haversineM(sp.lat, sp.lon, rx.lat, rx.lon) : null,
       hopLimit: p.hopLimit, hops: p.hops, port: null, kind: fixKind(kind), payload: "",
-      heard: p.heard, heardName: p.heard != null ? (names.get(p.heard) || "") : "", sf: p.sf, bw: p.bw });
+      heard: p.heard, heardName: p.heard != null ? (names.get(p.heard) || "") : "", sf: p.sf, bw: p.bw, ...p.req });
   }
   // Mensajes enviados con su resultado, en tu posición. La hora es la del resultado: el acuse llega en
   // segundos; el fallo, tras los reintentos (hasta ~1 min después del envío)
@@ -2942,7 +2955,7 @@ function lvUser(u8) {
 // hop_limit=9, rx_rssi=12, via_mqtt=14, hop_start=15, relay_node=19 (último byte), transport_mechanism=21
 function lvPacket(u8) {
   const fs = PB.fields(u8), g = n => PB.get(fs, n);
-  const p = { from: g(1) ? PB.fx32(u8, g(1)) >>> 0 : null, id: g(6) ? PB.fx32(u8, g(6)) >>> 0 : null,
+  const p = { from: g(1) ? PB.fx32(u8, g(1)) >>> 0 : null, to: g(2) ? PB.fx32(u8, g(2)) >>> 0 : 0xffffffff, id: g(6) ? PB.fx32(u8, g(6)) >>> 0 : null,
     snr: g(8) ? PB.flt(u8, g(8)) : null, hopLimit: g(9) && g(9).wt === 0 ? PB.u32(g(9)) : null, rssi: g(12) ? PB.s32(g(12)) : null,
     mqtt: !!(g(14) && g(14).vi), hopStart: g(15) ? PB.u32(g(15)) : null, relay: g(19) ? PB.u32(g(19)) : 0,
     transport: g(21) ? PB.u32(g(21)) : 0, port: null, payload: null, bitfield: null };
@@ -2951,6 +2964,9 @@ function lvPacket(u8) {
     p.port = dg(1) ? PB.u32(dg(1)) : 0;
     if (dg(2)) p.payload = PB.sub(d, dg(2));
     if (dg(9)) p.bitfield = PB.u32(dg(9));
+    // want_response=3: pide que le contesten; request_id=6: es la respuesta a una petición
+    p.wantResp = !!(dg(3) && dg(3).vi);
+    p.reqId = dg(6) ? PB.fx32(d, dg(6)) : 0;
   }
   return p;
 }
@@ -3109,7 +3125,7 @@ function livePacket(p) {
   else if (p.relay > 0) { const c = [...live.db.keys()].filter(k => (k & 255) === p.relay); heard = c.length === 1 ? c[0] : null; }
   const follow = liveFollowNum(), isFollow = follow !== null && p.from === follow;
   if (isFollow) {
-    live.lastSig = { snr: p.snr, rssi: p.rssi, hops, ms: now };
+    live.lastSig = { snr: p.snr, rssi: p.rssi, hops, ms: now, ...reqInfo(!!p.reqId, p.wantResp, p.to) };
     if (pos) liveFollowPoint(pos, now);
   }
   // dónde se coloca: lo del nodo seguido en su posición (si es de hace menos de 2 min); lo demás en la tuya si te mueves
@@ -3124,7 +3140,7 @@ function livePacket(p) {
     dist: rx && sp ? RT.haversineM(sp.lat, sp.lon, rx.lat, rx.lon) : null,
     hopLimit: p.hopLimit, hops, port: null, kind: LV_KIND[p.port] || "port " + p.port, payload: "",
     heard, heardName: heard !== null && live.db.has(heard) ? RT.nodeLabel(live.db.get(heard).short, live.db.get(heard).long) : "",
-    sf: live.sf, bw: live.bw, file: "ᛒ " + t("live"), live: true };
+    sf: live.sf, bw: live.bw, file: "ᛒ " + t("live"), live: true, ...reqInfo(!!p.reqId, p.wantResp, p.to) };
   if (!fileRows) fileRows = [];
   fileRows.push(row);
   liveGotData();
@@ -3143,7 +3159,8 @@ function livePointPopup(name, p) {
     t("livePtSats") + ": " + v(i.sats, x => x),
     t("livePtPdop") + ": " + v(i.pdop || null, x => x.toFixed(1)),
     "SNR: " + v(i.snr, x => fmtN(x, 1) + " dB") + " · RSSI: " + v(i.rssi, x => x + " dBm"),
-    t("hops") + ": " + v(i.hops, x => x === 0 ? t("direct") : t("nHops", x))]);
+    t("hops") + ": " + v(i.hops, x => x === 0 ? t("direct") : t("nHops", x)),
+    t("reqSend") + ": " + esc(reqText(i) || t("reqAuto"))]);
 }
 function liveSegs(list) {
   const segs = [[]];
@@ -3162,7 +3179,8 @@ function liveFollowPoint(pos, now) {
   if (last && last.lat === pos.lat && last.lon === pos.lon) { last.until = now; liveInfo(); return; }   // parado: mismo punto
   const sg = live.lastSig;
   live.pts.push({ lat: pos.lat, lon: pos.lon, ms: now, sf: live.sf,
-    info: { alt: pos.alt, spd: pos.spd, trk: pos.trk, sats: pos.sats, pdop: pos.pdop, snr: sg ? sg.snr : null, rssi: sg ? sg.rssi : null, hops: sg ? sg.hops : null } });
+    info: { alt: pos.alt, spd: pos.spd, trk: pos.trk, sats: pos.sats, pdop: pos.pdop, snr: sg ? sg.snr : null, rssi: sg ? sg.rssi : null, hops: sg ? sg.hops : null,
+      reply: sg ? sg.reply : false, asks: sg ? sg.asks : false, reqTo: sg ? sg.reqTo : null } });
   if (!live.track || !fileTracks.includes(live.track)) { live.track = { name: t("liveTrackName", lvName(follow)), segs: [], live: true }; fileTracks.push(live.track); }
   live.track.segs = liveSegs(live.pts);
   // el mapa sigue al nodo si se sale de lo que se ve
