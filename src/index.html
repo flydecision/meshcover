@@ -276,9 +276,9 @@
   #map.leaflet-container { font-size:16px; }
   #map .leaflet-control-scale-line, #map .leaflet-control-attribution { font-size:10px; }
   .leaflet-popup-content { font-size:16px; line-height:1.45; color:#111; }
-.txm{width:18px;height:18px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 3px rgba(0,0,0,.7);box-sizing:border-box}
+.txm{width:9px;height:9px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.8);box-sizing:border-box}
 .txm.ok{background:#1fa64a}.txm.ko{background:#d93025}
-.legend .txm.lgm{display:inline-flex;width:15px;height:15px;font-size:10px;border-width:1.5px;vertical-align:middle;position:relative;top:-1px}
+.legend .txm.lgm{display:inline-block;width:9px;height:9px;vertical-align:middle;position:relative;top:-1px}
 .leaflet-popup-content .plist{margin:4px 0 0;padding-left:18px}.leaflet-popup-content .plist li{margin:2px 0}
 .leaflet-popup-content .ptitle{font-weight:700;padding-bottom:3px;margin-bottom:7px;border-bottom:1px solid #8886}
 .leaflet-popup-content .plist{margin-top:0}
@@ -363,7 +363,7 @@
     <span id="lgLive" hidden><i style="background:#ff7a00;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:0"></i><span data-i18n="lgLive">Followed node</span></span>
     <span id="lgGpx" hidden><i style="background:#000;border-radius:2px;height:4px;width:16px;vertical-align:3px;border:1px solid #8a96a6"></i><span data-i18n="trackGpx">Track (GPX)</span></span>
     <span id="lgRelay" hidden></span>
-    <span id="lgTx" hidden><span class="txm ok lgm">✓</span><span class="txm ko lgm" style="margin-left:2px">✗</span> <span data-i18n="lgTx">Message sent: network heard it / nobody</span></span>
+    <span id="lgTx" hidden><span class="txm ok lgm"></span><span class="txm ko lgm" style="margin-left:3px"></span> <span data-i18n="lgTx">Message sent: network heard it / nobody</span></span>
     <span id="lgNode">📡 <span data-i18n="nodeIcon">Node</span></span>
   </div>
   <div id="cmpBox" hidden></div>
@@ -1953,8 +1953,8 @@ function drawMap(fit, fromZoom) {
 
   // mensajes enviados: ✓ la red lo oyó, ✗ nadie lo retransmitió
   if (!cmp) for (const x of txVisible()) {
-    L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -9],
-      html: '<div class="txm ' + (x.ok ? "ok" : "ko") + '">' + (x.ok ? "✓" : "✗") + "</div>" }), pane: txPane() })
+    L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "", iconSize: [9, 9], iconAnchor: [4.5, 4.5], popupAnchor: [0, -5],
+      html: '<div class="txm ' + (x.ok ? "ok" : "ko") + '"></div>' }), pane: txPane() })
       .bindPopup("<b>⬆️ " + t("txMsg") + " · " + RT.fmtDate(x.ms) + " " + RT.fmtTime(x.ms) + "</b><br>" + t(x.ok ? "txOk" : "txKo") +
         (x.sf ? "<br>SF" + x.sf : "")).addTo(mapLayer);
     pts.push([x.lat, x.lon]); ownPts.push([x.lat, x.lon]);
