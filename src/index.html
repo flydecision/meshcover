@@ -220,6 +220,8 @@
   #livePanel .expbtns #btnLiveCon, #livePanel .expbtns #btnLiveGpx { width:160px; min-width:160px; justify-content:center; white-space:nowrap; }
   #livePanel .combo.livecombo { flex:0 0 160px; width:160px; }
   .combo.livecombo .ficon { font-size:15px; }
+  #tbody tr.onmap { cursor:pointer; }
+  #tbody tr.onmap:hover td { background:#23456e; }
   #tbl .req { color:#e6b31e; font-size:14px; white-space:nowrap; }
   #liveList .ago { color:#9aa4b2; font-size:14px; white-space:nowrap; }
   #liveList .ci.old { color:#7d8794; }
@@ -1121,8 +1123,9 @@ function render() {
   const tb = $("tbody");
   // las celdas importadas no van en la tabla; se ordena todo y se muestran las 100 primeras
   const view = sortRows(timed).slice(0, 100);
+  tblView = view;
   for (const th of document.querySelectorAll("#tbl th[data-k]")) th.className = th.dataset.k === tblSort.k ? (tblSort.dir > 0 ? "sort asc" : "sort desc") : "sort";
-  tb.innerHTML = view.map(r => "<tr><td class=\"tl\">" + fmtFecha(r.ms).slice(0, 5) + " " + RT.fmtTime(r.ms) + "</td><td class=\"tl nodo\" title=\"" + esc(nodeName(r) || "") + "\">" +
+  tb.innerHTML = view.map((r, i) => "<tr data-i=\"" + i + "\"" + (rowOnMap(r) ? ' class="onmap"' : "") + "><td class=\"tl\">" + fmtFecha(r.ms).slice(0, 5) + " " + RT.fmtTime(r.ms) + "</td><td class=\"tl nodo\" title=\"" + esc(nodeName(r) || "") + "\">" +
     esc(nodeName(r) || "—") + "</td><td class=\"tl\"><b>" + esc(r.seq != null ? "seq " + r.seq : (r.kind || "—")) + "</b>" + (reqText(r) ? ' <span class="req">' + esc(reqText(r)) + "</span>" : "") + "</td><td>" +
     (r.snr === null ? "—" : r.snr.toFixed(1)) + "</td><td>" + (r.rssi === null ? "—" : r.rssi) + "</td><td>" +
     (r.dist == null || isNaN(r.dist) ? "—" : (r.dist / 1000).toFixed(2) + " km") + "</td><td>" + (r.hops ?? "—") + "</td></tr>").join("");
@@ -1133,6 +1136,30 @@ function render() {
   if (sig !== lastMapSig) { lastMapSig = sig; mapDirty = true; }
   if (map) drawMap(false, true);   // con un popup abierto se espera a que se cierre (llegan datos en directo)
 }
+// Tocar una fila de la tabla abre en el mapa la ventana de su punto (recorrido en directo) o de su celda
+let tblView = [];
+const livePtMarks = new Map();   // hora → punto negro del recorrido en directo
+function livePtOf(r) { return r.live && r.kind === "position" && typeof live !== "undefined" && r.from === liveFollowNum() ? livePtMarks.get(r.ms) || null : null; }
+function rowOnMap(r) { return !!(livePtOf(r) || (r.rxLat != null && !isNaN(r.rxLat))); }
+function showRowOnMap(r) {
+  if (!map || !mapLayer) return;
+  const p0 = livePtOf(r), ll = p0 ? p0.getLatLng() : (r.rxLat != null && !isNaN(r.rxLat) ? L.latLng(r.rxLat, r.rxLon) : null);
+  if (!ll) return;
+  // se busca después de mover el mapa: al cambiar el zoom se redibuja y las capas son otras
+  const open = () => setTimeout(() => {
+    // cerrar antes la ventana abierta y hacer ya el redibujado pendiente (si no, borraría la que se abre ahora)
+    const redo = pendingRedraw; pendingRedraw = false;
+    map.closePopup();
+    if (redo) { mapDirty = true; drawMap(false); }
+    let target = livePtOf(r);
+    if (!target) mapLayer.eachLayer(l => { if (!target && l instanceof L.Rectangle && l.getPopup() && l.getBounds().contains(ll)) target = l; });
+    if (target) target.openPopup(target instanceof L.Rectangle ? ll : undefined);
+  }, 150);
+  $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+  const z = Math.max(map.getZoom(), 15);
+  if (map.getCenter().distanceTo(ll) < 1 && map.getZoom() === z) open(); else { map.once("moveend", open); map.setView(ll, z); }
+}
+$("tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-i]"); const r = tr && tblView[Number(tr.dataset.i)]; if (r && rowOnMap(r)) showRowOnMap(r); });
 // Tabla ordenable: tocar una cabecera ordena por esa columna; otra vez, al revés. Lo vacío va siempre al final
 var tblSort = { k: "ms", dir: -1 };
 var SORT_VAL = { ms: r => r.ms, node: r => (nodeName(r) || "").toLowerCase() || null, type: r => r.seq != null ? "seq " + String(r.seq).padStart(9, "0") : (r.kind || null),
@@ -1857,7 +1884,7 @@ function drawMap(fit, fromZoom) {
   if (fromZoom && map._popup && map.hasLayer(map._popup)) { pendingRedraw = true; return; }
   pendingRedraw = false;
   mapDirty = false;
-  mapLayer.clearLayers();
+  mapLayer.clearLayers(); livePtMarks.clear();
   // ownPts: lo propio (registros abiertos); si hay, el mapa se centra en ello y no en todo el mapa de cobertura
   const rows = mapRows(), tracks = mapTracks(), pts = [], ownPts = [];
   const heard = heardMode(), best = selFrom === "h*";
@@ -1946,8 +1973,8 @@ function drawMap(fit, fromZoom) {
     }
     // ᛒ en directo: cada posición recibida del nodo seguido, como punto negro sobre la línea
     if (tr.live) for (const p of tr.pts)
-      L.circleMarker([p.lat, p.lon], { radius: 4, color: "#fff", weight: 1, fillColor: "#000", fillOpacity: 1 })
-        .bindPopup(livePointPopup(tr.name, p)).addTo(mapLayer);
+      livePtMarks.set(p.ms, L.circleMarker([p.lat, p.lon], { radius: 4, color: "#fff", weight: 1, fillColor: "#000", fillOpacity: 1 })
+        .bindPopup(livePointPopup(tr.name, p)).addTo(mapLayer));
     for (const p of tr.pts) { pts.push([p.lat, p.lon]); ownPts.push([p.lat, p.lon]); }
   }
 
